@@ -1,0 +1,65 @@
+GENESIS DEVLOG: COME MODIFICARE LA PAGINA
+==========================================
+
+Cosa c'è nella cartella
+  index.html        la pagina intera: testi, stile e programma
+  img/              le immagini (formato .webp, più l'icona .png)
+  brand/            il logo di NearMint (non va modificato)
+
+Per vederla basta aprire index.html con il browser (doppio clic).
+I caratteri arrivano da Google Fonts: senza internet la pagina usa caratteri di riserva.
+
+
+1. CAMBIARE UN TESTO
+--------------------
+Apri index.html con un editor di testo (TextEdit in modalità testo semplice,
+Visual Studio Code, Sublime Text...). Non usare Word.
+
+Ogni testo c'è due volte, una per lingua, una accanto all'altra:
+
+  <span lang="it">Leggi il diario</span><span lang="en">Read the devlog</span>
+
+Cambia solo le parole tra > e <, e cambiale in tutte e due le lingue.
+La pagina si apre sempre in inglese; i bottoni EN / IT in alto cambiano lingua.
+
+Per saltare da una sezione all'altra cerca (Cmd+F) "============".
+La data dell'alpha (settembre 2027) sta in "APERTURA" e in "PROSSIMI PASSI", in tutte e due le pagine.
+
+
+2. AGGIUNGERE UNA VOCE AL DIARIO
+--------------------------------
+Il diario ha una pagina tutta sua: diario.html. La home (index.html) non lo contiene.
+
+In diario.html cerca "VOCI DEL DIARIO". Copia un <article class="entry"> intero,
+incollalo in cima, poi cambia titolo (con un id nuovo: voce-9, voce-10...) e testi
+nelle due lingue. Le voci non hanno data.
+
+Poi in index.html cerca "ULTIME DAL DIARIO": le due schede mostrano le ultime due voci.
+Aggiorna titolo, testo e href="diario.html#voce-N" (e l'immagine, se vuoi).
+
+
+3. PROSSIMI PASSI
+-----------------
+C'è sia in index.html sia in diario.html: cambiali tutti e due.
+Cerca "PROSSIMI PASSI". Ogni passo è un <li> con stato, titolo e testo.
+class="on" lo segna come in lavorazione (l'anello gira); senza "on" è in preparazione.
+
+
+4. CANTI, TERRE, PERSONE
+------------------------
+Questi elenchi stanno in fondo al file, dentro <script>:
+CANTI (i quattro di partenza), NOTI (i canti conosciuti), TERRE e PERSONE.
+Ogni riga ha l'italiano e l'inglese, tra apici: 'testo'.
+Se dentro un testo serve un apostrofo, usa ’ (quello tipografico)
+oppure racchiudi il testo tra virgolette doppie "così".
+I simboli dei canti stanno in "const glifo": non vanno toccati a mano.
+
+
+Consigli
+  - Niente trattini lunghi: usa la virgola, i due punti o il punto.
+  - Niente segreti della lore e niente schermate con l'interfaccia (HUD).
+  - In inglese si traduce tutto ciò che ha un significato (Nascent, the Misfire...);
+    restano uguali solo i nomi inventati (Cantorya, Ulvenna, Pelma...).
+  - Dopo ogni modifica salva e ricarica la pagina nel browser per controllare.
+
+La versione precedente del Devlog è in archivio/ (non fa parte del sito).

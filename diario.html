@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Development log · Genesis Devlog</title>
+<meta name="description" content="The Genesis development log: how work on the game is going, newest entry first.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#191a18">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Genesis Devlog">
+<meta property="og:description" content="The development log of Genesis, the new game by NearMint.">
+<meta property="og:image" content="og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/genesis-icona.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --nav:72px;
+  --ground:#191a18;
+  --ground-2:#20221f;
+  --deep:#121311;
+  --text:#e9e4d8;
+  --soft:#d3cdc0;
+  --muted:#aaa497;
+  --line:rgba(233,228,216,.14);
+  --porcelain:#e5dfd2;
+  --ice:#a9dce4;
+  --ice-ink:#0f2427;
+  --petrol:#1f4d53;
+  --ink:#1a1c1a;
+  --red:#e2473a;
+  --maxw:1240px;
+  --gut:max(5vw,16px);
+  --edge:max(var(--gut),calc((100vw - var(--maxw)) / 2));
+  --display:"Cormorant Garamond","Cormorant",Garamond,"Palatino Linotype",Palatino,Georgia,serif;
+  --body:"Alegreya Sans","Gill Sans","Segoe UI",system-ui,sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+  /* la perla: porcellana con il cuore di ghiaccio, come le punte della corona */
+  --perla:radial-gradient(circle,var(--ice) 0 1.5px,var(--porcelain) 2.1px 4px,rgba(229,223,210,0) 4.6px);
+  --perla-ink:radial-gradient(circle,var(--petrol) 0 1.5px,var(--ink) 2.1px 4px,rgba(26,28,26,0) 4.6px);
+}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--ground);color:var(--text);-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--nav) + 12px)}
+html:has(dialog[open]){overflow:hidden}
+body{margin:0;background:var(--ground);color:var(--text);font:400 1.125rem/1.62 var(--body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+img,picture{display:block}
+img{max-width:100%}
+a{color:inherit}
+h1,h2,h3,h4{margin:0;font-family:var(--display);font-weight:600;line-height:1.05;letter-spacing:-.005em;text-wrap:balance}
+p{text-wrap:pretty}
+:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+
+/* lingua: si vede solo quella scelta (il canto resta sempre in italiano) */
+html[data-lang="it"] body [lang="en"],
+html[data-lang="en"] body [lang="it"]:not(.keep){display:none !important}
+
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:1rem;top:-4rem;z-index:40;background:var(--text);color:var(--ground);padding:.6rem 1rem;border-radius:2px;text-decoration:none}
+.skip:focus{top:.7rem}
+.wrap{max-width:calc(var(--maxw) + 2 * var(--gut));margin-inline:auto;padding-inline:var(--gut)}
+h2{font-size:clamp(1.95rem,3.5vw,2.85rem)}
+
+/* grana leggera su tutta la pagina */
+body::after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* titoli di sezione: maiuscole tra due fili che finiscono in una perla */
+.orn{display:flex;align-items:center;justify-content:center;gap:clamp(.9rem,2.4vw,1.7rem);text-align:center;text-transform:uppercase;letter-spacing:.075em;line-height:1.1}
+.orn > span{min-width:0}
+.orn::before,.orn::after{content:"";flex:0 1 clamp(2.2rem,10vw,9rem);height:10px;
+  background:var(--perla) no-repeat,linear-gradient(90deg,rgba(229,223,210,0),rgba(229,223,210,.55)) no-repeat;
+  background-size:10px 10px,calc(100% - 12px) 1px;background-position:right center,left center}
+.orn::after{transform:scaleX(-1)}
+.orn.ink{color:var(--ink)}
+.orn.ink::before,.orn.ink::after{background:var(--perla-ink) no-repeat,linear-gradient(90deg,rgba(26,28,26,0),rgba(26,28,26,.5)) no-repeat;
+  background-size:10px 10px,calc(100% - 12px) 1px;background-position:right center,left center}
+.rule{display:flex;align-items:center;justify-content:center;gap:1.1rem}
+.rule::before,.rule::after{content:"";flex:0 1 min(15rem,28vw);height:1px;background:linear-gradient(90deg,rgba(229,223,210,0),rgba(229,223,210,.4))}
+.rule::after{transform:scaleX(-1)}
+.rule img{width:auto;height:30px}
+
+/* pulsanti: piastre di porcellana con un filo inciso dentro; spigoli quasi vivi ovunque */
+.btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-height:3.15rem;padding:0 2rem;border:1px solid #121412;border-radius:2px;
+  background:radial-gradient(130% 160% at 50% 0%,#f6f4ef 0%,#e3e1da 48%,#b9bcb5 100%);
+  color:var(--ink);font:600 1.06rem/1 var(--display);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;white-space:nowrap;cursor:pointer;
+  box-shadow:0 12px 26px -14px rgba(6,8,7,.75);transition:transform .2s var(--ease),box-shadow .35s,background-color .3s,color .3s}
+.btn::before{content:"";position:absolute;inset:3px;border:1px solid rgba(26,28,26,.32);border-radius:1px;pointer-events:none;transition:border-color .3s}
+.btn:hover{box-shadow:0 16px 32px -14px rgba(6,8,7,.85),0 0 0 1px rgba(169,220,228,.4)}
+.btn:hover::before{border-color:var(--petrol)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:rgba(16,17,15,.58);color:var(--text);border-color:rgba(229,223,210,.62)}
+.btn.ghost::before{border-color:rgba(229,223,210,.16)}
+.btn.ghost:hover{background:rgba(16,17,15,.8)}
+.btn.ghost:hover::before{border-color:rgba(169,220,228,.7)}
+.btn.ink{background:transparent;color:var(--ink);border-color:rgba(26,28,26,.72);box-shadow:none}
+.btn.ink::before{border-color:rgba(26,28,26,.2)}
+.btn.ink:hover{background:rgba(26,28,26,.06);box-shadow:none}
+.btn.ink:hover::before{border-color:var(--petrol)}
+.btn.sm{min-height:2.75rem;padding:0 1.3rem;font-size:.95rem}
+.round{display:grid;place-items:center;width:3rem;height:3rem;padding:0;border:1px solid rgba(229,223,210,.3);border-radius:2px;background:rgba(18,19,17,.72);color:var(--text);font:400 1.5rem/1 var(--body);cursor:pointer;transition:background-color .25s,border-color .25s,opacity .25s,transform .2s}
+.round:hover{background:#2a2c28;border-color:var(--ice)}
+.round:active{transform:translateY(1px)}
+.round:disabled{opacity:.3;cursor:default}
+
+/* barra in alto: piena, sempre */
+.nav{position:fixed;top:0;left:0;right:0;z-index:20;height:var(--nav);background:var(--deep);border-bottom:1px solid rgba(229,223,210,.09)}
+.nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;background:linear-gradient(90deg,rgba(229,223,210,0) 6%,rgba(229,223,210,.34) 50%,rgba(229,223,210,0) 94%)}
+.nav .bar{height:100%;display:flex;align-items:center;gap:.85rem;padding-inline:var(--gut)}
+.nav-links{display:flex;align-items:center}
+.nav-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 .8rem;color:var(--soft);text-decoration:none;font:600 .98rem/1 var(--display);letter-spacing:.14em;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover,.nav-links a[aria-current]{color:var(--ice)}
+.brand{display:flex;align-items:center;gap:.7rem;min-height:44px;margin-right:auto;text-decoration:none;white-space:nowrap}
+.brand img{width:auto;height:36px}
+.brand b{font:600 1.32rem/1 var(--display);letter-spacing:.16em;text-transform:uppercase}
+.brand i{font:italic 500 1.25rem/1 var(--display);color:var(--soft)}
+.langs{display:flex;gap:2px;padding:3px;border:1px solid rgba(229,223,210,.22);border-radius:2px;flex:none}
+.langs button{appearance:none;border:0;background:transparent;color:var(--soft);font:600 .95rem/1 var(--display);letter-spacing:.12em;min-width:2.75rem;min-height:2.75rem;padding:0 .6rem;border-radius:1px;cursor:pointer;transition:background-color .2s,color .2s}
+.langs button:hover{color:var(--text)}
+.langs button[aria-pressed="true"]{background:var(--porcelain);color:var(--ink)}
+.menu-btn{position:relative;flex:none;width:2.9rem;height:2.9rem;padding:0;border:1px solid rgba(229,223,210,.32);border-radius:2px;background:transparent;color:var(--text);cursor:pointer;transition:border-color .25s,background-color .25s}
+.menu-btn:hover,.menu-btn[aria-expanded="true"]{border-color:var(--ice);background:rgba(229,223,210,.04)}
+.menu-btn i{position:absolute;left:50%;top:50%;width:1.15rem;height:1.5px;margin:-.75px 0 0 -.575rem;background:currentColor}
+.menu-btn i:nth-child(1){transform:translateY(-6px)}
+.menu-btn i:nth-child(3){transform:translateY(6px)}
+.menu-btn[aria-expanded="true"] i:nth-child(1){transform:rotate(45deg)}
+.menu-btn[aria-expanded="true"] i:nth-child(2){opacity:0}
+.menu-btn[aria-expanded="true"] i:nth-child(3){transform:rotate(-45deg)}
+.menu{position:fixed;top:calc(var(--nav) + 10px);right:var(--gut);z-index:21;width:min(24rem,calc(100vw - 2 * var(--gut)));padding:.55rem;background:var(--deep);border:1px solid rgba(229,223,210,.24);border-radius:2px;box-shadow:0 28px 60px -20px rgba(4,5,4,.8);
+  opacity:0;visibility:hidden;transform:translate3d(0,-8px,0);transition:opacity .25s,transform .4s var(--ease),visibility 0s linear .4s}
+.menu.open{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .4s var(--ease),visibility 0s}
+.menu::before{content:"";position:absolute;inset:5px;border:1px solid rgba(229,223,210,.08);pointer-events:none}
+.menu ul{position:relative;list-style:none;margin:0;padding:0}
+.menu a{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.1rem;padding:.3rem 1rem;border-bottom:1px solid rgba(229,223,210,.08);color:var(--soft);text-decoration:none;font:600 1.1rem/1.1 var(--display);letter-spacing:.12em;text-transform:uppercase;transition:color .2s,background-color .2s}
+.menu li:last-child a{border-bottom:0}
+.menu a::after{content:"";flex:none;width:10px;height:10px;background:var(--perla);opacity:0;transform:scale(.5);transition:opacity .25s,transform .4s var(--ease)}
+.menu a:hover,.menu a[aria-current]{color:var(--text);background:rgba(229,223,210,.04)}
+.menu a:hover::after,.menu a[aria-current]::after{opacity:1;transform:none}
+
+/* apertura: Cantorya all'alba, il titolo nel cielo e i comandi sulla soglia scura */
+.hero{--plinth:clamp(10rem,21vh,13rem);position:relative;margin-top:var(--nav);min-height:calc(100svh - var(--nav));display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;overflow:clip;isolation:isolate;background:var(--ground)}
+.hero-scene{position:absolute;left:0;right:0;top:0;bottom:var(--plinth);z-index:-2;overflow:clip;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 7rem),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 7rem),transparent)}
+.layer{position:absolute;inset:0}
+.l-img{inset:-24px}
+.l-img picture,.l-img img{width:100%;height:100%}
+.l-img img{object-fit:cover;object-position:50% 52%}
+.motes{width:100%;height:100%}
+.hero-shade{position:absolute;left:0;right:0;top:0;bottom:var(--plinth);z-index:-1;pointer-events:none;background:
+  radial-gradient(34% 46% at 50% 24%,rgba(18,19,17,.38),rgba(18,19,17,0) 72%),
+  linear-gradient(180deg,rgba(18,19,17,.62) 0%,rgba(18,19,17,.16) 26%,rgba(18,19,17,0) 44%),
+  linear-gradient(0deg,var(--ground) 0%,rgba(25,26,24,.55) 10%,rgba(25,26,24,0) 26%)}
+.hero-veil{position:absolute;inset:0;z-index:-1;background:var(--deep);pointer-events:none;opacity:0}
+.hero-copy{position:relative;grid-row:1;align-self:start;width:min(100% - 2 * var(--gut),34rem);padding-top:clamp(.9rem,3vh,2rem);text-align:center}
+/* un'ombra morbida solo dietro il titolo, perché il cielo dell'alba è chiaro */
+.hero-copy::before{content:"";position:absolute;left:-30%;right:-30%;top:-8%;bottom:-24%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(18,19,17,.5),rgba(18,19,17,.26) 56%,rgba(18,19,17,0))}
+.studio{margin:0 0 .9rem;font:italic 500 1.25rem/1.1 var(--display);color:var(--soft);text-shadow:0 1px 14px rgba(18,19,17,.7)}
+.title{margin:0;filter:drop-shadow(0 2px 16px rgba(18,19,17,.6))}
+@property --r{syntax:"<percentage>";inherits:false;initial-value:160%}
+.title .logo{width:clamp(13rem,17.5vw,17rem);height:auto;margin-inline:auto;
+  -webkit-mask-image:radial-gradient(circle at 50% 32%,#000 calc(var(--r) - 24%),transparent var(--r));
+  mask-image:radial-gradient(circle at 50% 32%,#000 calc(var(--r) - 24%),transparent var(--r))}
+.title .devlog{display:flex;align-items:center;justify-content:center;gap:.9rem;margin-top:.75rem;padding-left:.42em;font:600 clamp(1rem,1.25vw,1.18rem)/1 var(--display);letter-spacing:.42em;text-transform:uppercase;color:var(--ice);text-shadow:0 1px 12px rgba(18,19,17,.75)}
+.title .devlog::before,.title .devlog::after{content:"";width:2.6rem;height:1px;background:linear-gradient(90deg,rgba(169,220,228,0),rgba(169,220,228,.85))}
+.title .devlog::after{transform:scaleX(-1)}
+.hero-foot{grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;width:min(100% - 2 * var(--gut),46rem);min-height:var(--plinth);padding-block:.4rem 1.6rem;text-align:center}
+.lede{margin:0;max-width:46ch;font-size:clamp(1.08rem,1.25vw,1.22rem);line-height:1.5;color:var(--soft)}
+.cta{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.9rem}
+
+/* ultime dal diario: la fascia di porcellana screpolata */
+.novita{position:relative;isolation:isolate;padding-block:clamp(4.5rem,8vw,6.5rem);color:var(--ink);
+  background:radial-gradient(80% 120% at 50% 0%,rgba(246,245,241,.6),rgba(246,245,241,0) 70%),linear-gradient(rgba(226,224,217,.66),rgba(226,224,217,.66)),url(img/cavillo.webp) center/440px auto,#dedcd4}
+.novita::before,.novita::after{content:"";position:absolute;pointer-events:none;border:1px solid rgba(26,28,26,.3)}
+.novita::before{inset:clamp(8px,1.2vw,16px)}
+.novita::after{inset:calc(clamp(8px,1.2vw,16px) + 5px);border-color:rgba(26,28,26,.12)}
+.novita-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,2.2vw,1.8rem);max-width:68rem;margin:clamp(2.2rem,4vw,3.2rem) auto 0}
+.nv-card{position:relative;display:flex;flex-direction:column;overflow:clip;border:1px solid #0e0f0e;border-radius:2px;background:#151715;color:var(--text);text-decoration:none;box-shadow:0 22px 44px -26px rgba(30,36,34,.75);transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.nv-card::after{content:"";position:absolute;inset:6px;border:1px solid rgba(229,223,210,.12);pointer-events:none;transition:border-color .4s}
+.nv-card:hover{transform:translateY(-4px);box-shadow:0 30px 54px -26px rgba(30,36,34,.85)}
+.nv-card:hover::after{border-color:rgba(169,220,228,.5)}
+.nv-img{position:relative;display:block;aspect-ratio:16/9;overflow:clip;background:var(--ground-2)}
+.nv-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:scale 1.2s var(--ease)}
+.nv-card:hover .nv-img img{scale:1.045}
+.nv-body{display:flex;flex-direction:column;flex:1;gap:.5rem;padding:1.3rem 1.6rem 1.7rem}
+.nv-body time{font:italic 500 1.1rem/1.2 var(--display);color:var(--ice)}
+.nv-title{font-size:clamp(1.65rem,2.3vw,2.05rem);line-height:1.08}
+.nv-text{margin:0;color:var(--soft);font-size:1.02rem;line-height:1.55;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.nv-more{margin-top:auto;padding-top:.7rem;font:600 .9rem/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--porcelain)}
+.nv-more::after{content:"";display:inline-block;width:1.6rem;height:1px;margin-left:.7rem;vertical-align:middle;background:currentColor;transform-origin:left;transition:transform .45s var(--ease)}
+.nv-card:hover .nv-more::after{transform:scaleX(1.7)}
+.novita-more{margin:clamp(2rem,4vw,2.8rem) 0 0;text-align:center}
+
+/* il mondo */
+.mondo{padding-block:clamp(5.5rem,11vw,8.5rem) clamp(4.5rem,9vw,7rem)}
+.mondo .statement{margin:1.8rem auto 0;max-width:34ch;text-align:center;font:500 clamp(1.5rem,2.5vw,2.15rem)/1.32 var(--display);color:var(--text);text-wrap:pretty}
+.fascia{position:relative;margin:clamp(3.5rem,7vw,5.5rem) 0 0}
+.fascia-img{position:relative;height:min(84svh,50vw);min-height:320px;overflow:clip;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 16%,#000 80%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0%,#000 16%,#000 80%,transparent 100%)}
+.fascia-img img{position:absolute;left:0;top:-8%;width:100%;height:116%;object-fit:cover;object-position:42% 55%}
+.fascia-cap{max-width:42rem;margin:clamp(1.2rem,2.4vw,1.8rem) auto 0;padding-inline:var(--gut);text-align:center}
+.fascia-cap h3{font-size:clamp(2.1rem,3.4vw,2.8rem);margin:0 0 .75rem}
+.fascia-cap p{margin:0;color:var(--soft);font-size:1.15rem}
+.fascia-cap em{color:var(--text)}
+.tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(.75rem,1.4vw,1.25rem);margin-top:clamp(3.5rem,7vw,5.5rem)}
+.tile{position:relative;overflow:clip;isolation:isolate;grid-column:span 8;min-height:clamp(320px,31vw,430px);border-radius:2px;background:var(--ground-2)}
+.tile.alta{grid-column:1 / span 4;grid-row:span 2}
+.tile::before{content:"";position:absolute;inset:8px;z-index:1;border:1px solid rgba(229,223,210,.13);pointer-events:none;transition:border-color .5s}
+.tile:hover::before{border-color:rgba(169,220,228,.42)}
+.tile img{position:absolute;left:0;top:-9%;width:100%;height:118%;object-fit:cover;z-index:-2;transition:scale 1.4s var(--ease)}
+.tile::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(18,19,17,.94) 0%,rgba(18,19,17,.6) 34%,rgba(18,19,17,0) 62%)}
+.tile:hover img{scale:1.045}
+.tile .txt{position:absolute;left:0;bottom:0;max-width:33rem;padding:clamp(1.4rem,2.6vw,2.3rem)}
+.tile h3{font-size:clamp(1.9rem,2.8vw,2.5rem);margin:0 0 .5rem}
+.tile p{margin:0;color:var(--soft);font-size:1.04rem}
+.tile em{color:var(--text)}
+.tile img.f-top{object-position:50% 18%}
+.tile img.f-right{object-position:72% 50%}
+.tile img.f-guglia{object-position:59% 50%}
+.tile img.f-nascente{object-position:60% 62%}
+
+/* corone */
+.corone{padding-block:clamp(5.5rem,11vw,8.5rem);background:radial-gradient(46% 50% at 28% 62%,rgba(169,220,228,.07),rgba(169,220,228,0) 72%),var(--ground)}
+.corone-head{text-align:center}
+.corone .intro{margin:1.2rem auto 0;max-width:38rem;color:var(--soft);font-size:1.2rem}
+.corone-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(2.5rem,6vw,6rem);align-items:center;margin-top:clamp(2.5rem,5vw,4rem)}
+.corona{width:100%;max-width:500px;justify-self:center}
+.corona svg{display:block;width:100%;height:auto;overflow:visible}
+.rot{transform-origin:200px 200px;transition:transform 1.2s cubic-bezier(.34,1.3,.5,1)}
+.corona text{font:italic 500 21px var(--display);fill:var(--muted);transition:fill .5s}
+.corona[data-active="alto"] .l-alto,.corona[data-active="destra"] .l-destra,.corona[data-active="basso"] .l-basso,.corona[data-active="sinistra"] .l-sinistra{fill:var(--ice)}
+.mestieri{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.mestiere{display:grid;grid-template-columns:3.2rem minmax(0,1fr);column-gap:1.1rem;padding:1rem 1.2rem;border:1px solid transparent;border-radius:2px;cursor:pointer;transition:background-color .45s,border-color .45s}
+.mestiere.on{background:rgba(233,228,216,.045);border-color:rgba(229,223,210,.16)}
+.mestiere .ico svg{display:block;width:100%;height:100%}
+.mestiere .ico{grid-row:span 3;width:3.2rem;height:3.2rem;margin-top:.15rem;opacity:.45;transition:opacity .45s}
+.mestiere.on .ico{opacity:1}
+.mestiere h3{font-size:1.95rem}
+.mestiere h3 button{appearance:none;border:0;padding:0;margin:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;text-align:left}
+.mestiere .verso{margin:.1rem 0 .3rem;font:italic 500 1.3rem/1.2 var(--display);color:var(--ice)}
+.mestiere p{margin:0;color:var(--soft);font-size:1.04rem}
+.cambio{margin:1.6rem 0 0;color:var(--muted);font-size:1.04rem}
+
+/* il canto, in una cornice sopra il fiore che diventa vetro */
+.canto-band{position:relative;isolation:isolate;display:flex;align-items:center;min-height:min(92svh,58vw);overflow:clip}
+.canto-img{position:absolute;inset:0;z-index:-2;overflow:clip}
+.canto-img img{position:absolute;left:0;top:-8%;width:100%;height:116%;object-fit:cover;object-position:56% 50%}
+.canto-band::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(34% 58% at 36% 50%,rgba(18,19,17,.5),rgba(18,19,17,0) 78%),
+  linear-gradient(180deg,var(--ground) 0%,rgba(25,26,24,0) 15%,rgba(25,26,24,0) 85%,var(--ground) 100%)}
+.canto{position:relative;width:min(26rem,100% - 2 * var(--gut));margin:3rem 0 3rem max(var(--gut),23vw);padding:clamp(2rem,3.4vw,2.8rem) clamp(1.6rem,3vw,2.6rem);text-align:center;
+  background:rgba(16,17,15,.76);border:1px solid rgba(229,223,210,.34);border-radius:2px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.canto::before{content:"";position:absolute;inset:6px;border:1px solid rgba(229,223,210,.12);pointer-events:none}
+.canto-seme{width:auto;height:44px;margin:0 auto 1.3rem}
+.canto p{margin:0}
+.canto .verso-canto{font:italic 500 clamp(1.7rem,2.6vw,2.2rem)/1.3 var(--display);color:var(--porcelain)}
+.canto .tr{margin-top:1.1rem;font-style:italic;font-size:1.06rem;line-height:1.5;color:var(--soft)}
+.canto footer{margin-top:1.3rem;font:600 .88rem/1.3 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+/* diario */
+.diario{padding-top:clamp(5rem,10vw,8rem)}
+.diario-head{text-align:center}
+.diario-head p{margin:1rem auto 0;max-width:40rem;color:var(--muted)}
+.entry{padding-block:clamp(3.5rem,7vw,6rem)}
+.entry + .entry{padding-top:0}
+.entry + .entry::before{content:"";display:block;width:min(26rem,64%);height:10px;margin:0 auto clamp(3.5rem,7vw,6rem);
+  background:var(--perla) center/10px 10px no-repeat,linear-gradient(90deg,rgba(229,223,210,0),rgba(229,223,210,.3) 30%,rgba(229,223,210,0) 46%,rgba(229,223,210,0) 54%,rgba(229,223,210,.3) 70%,rgba(229,223,210,0)) center/100% 1px no-repeat}
+.entry time{display:block;font:italic 500 1.15rem/1.2 var(--display);color:var(--ice)}
+.entry h3{margin:.45rem 0 1rem;font-size:clamp(2.3rem,4.2vw,3.2rem)}
+.lede-entry{margin:0;max-width:44rem;font-size:1.25rem;line-height:1.55;color:var(--text)}
+.entry h4{margin:0 0 .55rem;font-size:1.7rem;line-height:1.1}
+.entry p{color:var(--soft)}
+.zoom{display:block;cursor:zoom-in}
+.zoom:focus-visible{outline-offset:4px}
+
+.banner{position:relative;isolation:isolate;overflow:clip;display:flex;align-items:center;min-height:min(88svh,56vw);margin-top:clamp(2.5rem,5vw,4rem)}
+.banner-img{position:absolute;inset:0;z-index:-2}
+.banner-img picture,.banner-img img{width:100%;height:100%}
+.banner-img img{position:absolute;left:0;top:-8%;height:116%;object-fit:cover;object-position:62% 50%}
+.banner-img video{position:absolute;left:0;top:-8%;width:100%;height:116%;object-fit:cover;object-position:50% 50%}
+.banner::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+  linear-gradient(90deg,rgba(18,19,17,.86) 0%,rgba(18,19,17,.5) 26%,rgba(18,19,17,0) 46%),
+  linear-gradient(0deg,var(--ground) 0%,rgba(25,26,24,0) 22%),
+  linear-gradient(180deg,var(--ground) 0%,rgba(25,26,24,0) 16%)}
+.banner-text{max-width:26rem;margin-left:var(--edge);padding-block:3rem}
+.banner-text p{margin:0}
+.moto-tasto{position:absolute;right:var(--edge);bottom:2.2rem;font-size:.85rem}
+.moto-tasto[hidden]{display:none}
+
+.grande .zoom,.duo .zoom,.pair .zoom,.split .zoom,.card .zoom{overflow:clip;border-radius:2px;background:var(--ground-2)}
+.pair{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:clamp(.75rem,1.4vw,1.25rem);margin-top:clamp(3rem,6vw,4.5rem)}
+.pair .zoom{position:relative}
+.pair .zoom img{transition:scale 1.2s var(--ease)}
+.pair .zoom:hover img{scale:1.035}
+.pair .wide img{width:100%;height:auto}
+.pair .tall img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 40%}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem clamp(2rem,5vw,5rem);margin-top:2.2rem}
+.cols p{margin:0}
+.grande{margin-top:clamp(2.5rem,5vw,4rem)}
+.grande img,.duo img{width:100%;height:auto;transition:scale 1.2s var(--ease)}
+.grande .zoom:hover img,.duo .zoom:hover img{scale:1.02}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.5rem,1.4vw,1.25rem);margin-top:clamp(2.5rem,5vw,4rem)}
+.sotto{margin-top:clamp(3rem,6vw,4.5rem)}
+.split{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(2rem,5vw,5rem);align-items:center}
+.split .zoom img{width:100%;height:auto;transition:scale 1.2s var(--ease)}
+.split .zoom:hover img{scale:1.02}
+.split h4{margin-top:2rem}
+.split h4:first-child{margin-top:0}
+.split p{margin:0}
+.split p.dopo{margin-top:1rem}
+
+.strip{margin-top:clamp(2.5rem,5vw,3.5rem)}
+.track{--h:clamp(260px,30vw,420px);display:flex;gap:clamp(1rem,2vw,1.6rem);margin:0;padding:0 var(--edge) 1.4rem;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--edge);overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:rgba(233,228,216,.28) transparent}
+.card{flex:none;width:min-content;scroll-snap-align:start}
+.card img{height:var(--h);width:auto;max-width:none;transition:scale 1s var(--ease)}
+.card .zoom:hover img{scale:1.035}
+.card .tre{display:flex;gap:.5rem}
+.card .tre .zoom{flex:none}
+.card h4{margin:1.1rem 0 .4rem;font-size:1.6rem}
+.card p{margin:0;font-size:1.04rem}
+.strip-nav{display:flex;justify-content:flex-end;gap:.6rem;padding-inline:var(--edge)}
+
+/* i Segantini nella nebbia */
+.cervi{position:relative;isolation:isolate;display:flex;align-items:center;min-height:min(92svh,56vw);overflow:clip}
+.cervi-img{position:absolute;inset:0;z-index:-2;overflow:clip}
+.cervi-img picture{position:absolute;inset:0}
+.cervi-img img{position:absolute;left:0;top:-8%;width:100%;height:116%;object-fit:cover;object-position:60% 45%}
+.fogs{position:absolute;inset:0;pointer-events:none}
+.fog{position:absolute;left:0;bottom:2%;height:46%;width:calc(100% + 1800px);background:url(img/nebbia-7.webp) repeat-x left top/1800px 100%;opacity:.22}
+.fog.b{bottom:-10%;height:38%;width:calc(100% + 2400px);background-image:url(img/nebbia-23.webp);background-size:2400px 100%;opacity:.18}
+.cervi::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+  linear-gradient(90deg,rgba(18,19,17,.9) 0%,rgba(18,19,17,.58) 26%,rgba(18,19,17,0) 48%),
+  linear-gradient(180deg,var(--ground) 0%,rgba(25,26,24,0) 16%,rgba(25,26,24,0) 84%,var(--ground) 100%)}
+.cervi-text{max-width:27rem;margin-left:var(--edge);padding-block:4rem}
+.cervi-text h2{font-size:clamp(2.1rem,3.6vw,3rem);line-height:1.08}
+.cervi-text p{margin:1rem 0 0;color:var(--soft);font-size:1.15rem}
+.cervi-text .cta{margin-top:1.8rem;justify-content:flex-start}
+
+/* prossimi passi */
+.prossimi{padding-block:clamp(5rem,10vw,8rem)}
+.road{list-style:none;margin:clamp(2.5rem,5vw,3.5rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.6rem clamp(1.5rem,4vw,3.5rem)}
+.road li{display:grid;grid-template-columns:2.3rem minmax(0,1fr);column-gap:1rem;align-content:start;padding-top:1.4rem;border-top:1px solid rgba(229,223,210,.14)}
+.road li.on{border-top-color:rgba(169,220,228,.45)}
+.road svg{grid-row:span 3;width:2.3rem;height:2.3rem;margin-top:.1rem}
+.road .stato{font:italic 500 1.08rem/1.2 var(--display);color:var(--muted)}
+.road .on .stato{color:var(--ice)}
+.road h3{margin:.2rem 0 .35rem;font-size:1.8rem}
+.road p{margin:0;color:var(--soft);font-size:1.04rem}
+.road .gira{transform-origin:20px 20px}
+
+/* piede */
+.footer{background:var(--deep);padding:clamp(3rem,6vw,4.5rem) 0 2.2rem;border-top:1px solid rgba(229,223,210,.08);text-align:center}
+.foot{display:flex;flex-direction:column;align-items:center}
+.foot-mark{width:100%;gap:clamp(1.2rem,3vw,2.2rem)}
+.foot-mark .foot-logo{width:clamp(150px,13vw,180px);height:auto}
+.foot-links{display:flex;flex-wrap:wrap;justify-content:center;margin:1.6rem 0 0}
+.foot-links a{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 1.1rem;color:var(--soft);text-decoration:none;font:600 .98rem/1 var(--display);letter-spacing:.14em;text-transform:uppercase;transition:color .2s}
+.foot-links a + a::before{content:"";position:absolute;left:0;top:50%;height:1.1em;margin-top:-.55em;border-left:1px solid rgba(229,223,210,.25)}
+.foot-links a:hover{color:var(--ice)}
+.foot .langs{margin-top:1rem}
+.foot p{margin:.45rem 0 0;color:var(--muted);font-size:1rem}
+.foot p.chi{margin-top:1.6rem;color:var(--soft);font-size:1.08rem}
+.foot p a{color:var(--text);text-underline-offset:.2em}
+.foot p a:hover{color:var(--ice)}
+.foot-base{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1rem 1.6rem;width:min(100%,44rem);margin-top:2rem;padding-top:1.6rem;border-top:1px solid rgba(229,223,210,.1)}
+.foot-base p{margin:0}
+.foot .nm{width:auto;height:40px}
+
+/* immagini a schermo intero */
+.lb{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#101110;color:var(--text)}
+.lb::backdrop{background:rgba(10,10,9,.7)}
+.lb-stage{position:absolute;inset:4rem 4.5rem 4.4rem;display:grid;place-items:center;pointer-events:none}
+.lb-stage img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;pointer-events:auto;transition:opacity .35s,scale .5s var(--ease)}
+.lb-stage img.wait{opacity:0;scale:.985}
+.lb-cap{position:absolute;left:1.5rem;right:1.5rem;bottom:1.2rem;margin:0;text-align:center;color:var(--muted);font-size:1rem}
+.lb .round{position:absolute}
+.lb-close{top:.9rem;right:.9rem}
+.lb-prev{left:.9rem;top:50%;translate:0 -50%}
+.lb-next{right:.9rem;top:50%;translate:0 -50%}
+
+
+/* minimappa di Cantorya, nella scheda alta */
+.tile.mappa{background:radial-gradient(70% 50% at 50% 34%,rgba(169,220,228,.07),rgba(169,220,228,0) 70%),var(--ground-2)}
+.tile.mappa::after{background:linear-gradient(0deg,rgba(18,19,17,.96) 0%,rgba(18,19,17,.7) 22%,rgba(18,19,17,0) 40%)}
+.minimappa{position:absolute;left:50%;top:clamp(1.2rem,2.5vw,2rem);z-index:-2;width:min(100% - 2rem,30rem);height:auto;transform:translateX(-50%);overflow:visible}
+.minimappa text{font:italic 500 15px var(--display);fill:var(--soft);paint-order:stroke;stroke:rgba(18,19,17,.85);stroke-width:3px}
+.minimappa text.piccolo{font-size:12.5px}
+.minimappa text.qui{font-size:12px;fill:var(--ice)}
+.minimappa text.rosso{fill:#f0b2aa}
+.minimappa text.fiume-nome{fill:var(--ice)}
+.minimappa text.corona-nome{font-size:13px;fill:var(--ice);stroke:none}
+.minimappa .alberi{fill:#2f4436;stroke:rgba(169,220,228,.18);stroke-width:.8}
+.minimappa .monti{stroke:rgba(229,223,210,.5);stroke-width:1.6;stroke-linejoin:round}
+.minimappa .conca circle{stroke:rgba(229,223,210,.28);stroke-width:1.2}
+.minimappa .conca path{stroke:var(--porcelain);stroke-width:3;stroke-linecap:round}
+.minimappa .scale{stroke:rgba(169,220,228,.3);stroke-width:1.2}
+.minimappa .fiume{stroke:#2c5a60;stroke-width:7;stroke-linecap:round}
+.minimappa .fiume-luce{stroke:var(--ice);stroke-width:2;stroke-opacity:.75;stroke-linecap:round}
+.minimappa .paese{fill:var(--porcelain);stroke:var(--deep);stroke-width:1.2}
+.minimappa .paese.vivo{fill:var(--ice);filter:drop-shadow(0 0 5px rgba(169,220,228,.9))}
+.minimappa .archi{stroke:var(--porcelain);stroke-width:1.6;stroke-opacity:.8}
+.minimappa .guglia{fill:#0d0d0d;stroke:#3a1512;stroke-width:1}
+.minimappa .guglia-vena,.minimappa .vene{stroke:var(--red);stroke-width:1.3;stroke-linejoin:round;opacity:.85}
+.minimappa .quaranta circle{fill:#5a2620;stroke:var(--red);stroke-width:1}
+.minimappa .seme ellipse{fill:var(--porcelain);stroke:var(--ice);stroke-width:1.4}
+.minimappa .seme .onda{fill:none;stroke:var(--ice);stroke-width:1.4;transform-origin:124px 304px}
+@media (prefers-reduced-motion:no-preference){
+  .minimappa .seme .onda{animation:onda 2.4s ease-out infinite}
+  @keyframes onda{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}
+}
+@media (max-width:760px){.tile.mappa{min-height:min(165vw,660px)}}
+.tile img.f-scontro{object-position:40% 45%}
+
+.mondo:has(+ .testo){padding-bottom:clamp(1rem,2vw,1.5rem)}
+.mondo + .testo{padding-top:clamp(2.5rem,5vw,4rem)}
+
+/* alpha, nel banner */
+.alpha{margin:0 0 1.1rem;font:500 .95rem/1 var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--porcelain)}
+.alpha span{color:var(--ice);margin-right:.5rem}
+.alpha::before,.alpha::after{content:"";display:inline-block;width:1.8rem;height:1px;margin:0 .9rem;vertical-align:middle;background:rgba(229,223,210,.45)}
+
+/* menu: in fila sul computer, a tendina da telefono e tablet */
+@media (min-width:1024px){.menu-btn,.menu,.nav-cta{display:none}}
+@media (max-width:1023px){.nav-links{display:none}}
+
+/* sezioni di testo della lore */
+.testo{padding-block:clamp(5rem,10vw,8rem)}
+.testo.velo{background:radial-gradient(46% 50% at 72% 30%,rgba(169,220,228,.05),rgba(169,220,228,0) 72%),var(--ground-2)}
+.testo .intro,.corone .intro{margin:1.2rem auto 0;max-width:40rem;color:var(--soft);font-size:1.2rem;text-align:center}
+.testo .intro.dopo{margin-top:clamp(2.5rem,5vw,3.5rem)}
+.testo strong,.mondo strong,.corone strong{color:var(--text);font-weight:700}
+.testo em,.corone em{color:var(--ice)}
+.testo-cols{margin-top:clamp(2.5rem,5vw,3.5rem);align-items:start}
+.testo-cols h3{margin:0 0 .7rem;font-size:clamp(1.7rem,2.4vw,2.05rem);line-height:1.1}
+.testo-cols p{margin:0 0 .9rem;color:var(--soft)}
+.testo-cols .sotto-h{margin-top:2.2rem}
+.mondo .testo-cols{margin-top:clamp(3rem,6vw,4.5rem)}
+.punti{margin:.2rem 0 1rem;padding-left:1.2rem;color:var(--soft)}
+.punti li{margin-bottom:.35rem}
+.punti li::marker{color:var(--ice)}
+.quattro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem clamp(1.5rem,3vw,2.5rem);margin-top:clamp(2.5rem,5vw,3.5rem)}
+.quattro > div{padding-top:1.3rem;border-top:1px solid rgba(169,220,228,.35)}
+.quattro h3{margin:0 0 .6rem;font-size:1.65rem;line-height:1.1}
+.quattro p{margin:0;color:var(--soft);font-size:1.04rem}
+.elenco{list-style:none;margin:clamp(2.5rem,5vw,3.5rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.2rem clamp(1.5rem,4vw,3.5rem)}
+.elenco.due{grid-template-columns:repeat(2,minmax(0,1fr))}
+.elenco.uno{grid-template-columns:minmax(0,1fr)}
+.elenco.piccolo{margin-top:1rem;gap:1.3rem}
+.elenco li{margin:0;padding-top:1.2rem;border-top:1px solid rgba(229,223,210,.14)}
+.elenco.piccolo li{padding-top:.9rem}
+.elenco b{display:block;margin-bottom:.35rem;font:600 1.65rem/1.1 var(--display);color:var(--text)}
+.elenco.piccolo b{font-size:1.4rem}
+.elenco span{color:var(--soft);font-size:1.04rem}
+.elenco.foe li{border-top-color:rgba(226,71,58,.45)}
+.elenco.foe b{color:#f0b2aa}
+.tag{margin:0 0 .2rem;font:italic 500 1.3rem/1.2 var(--display);color:var(--ice)}
+.corone-text .tag{margin-bottom:.8rem}
+.nota{margin:clamp(2.2rem,4vw,3rem) auto 0;max-width:40rem;text-align:center;font:italic 500 1.3rem/1.4 var(--display);color:var(--ice)}
+.proverbi{list-style:none;margin:0;padding:0;display:grid;gap:1.4rem;align-content:center}
+.proverbi li{margin:0;font:italic 500 clamp(1.6rem,2.4vw,2.1rem)/1.25 var(--display);color:var(--porcelain)}
+.primo{display:block;margin-top:.55rem}
+.primo b{color:var(--text)}
+.calore{margin-top:clamp(3.5rem,7vw,5.5rem)}
+.calore .testo-cols{margin-top:0}
+
+/* canti conosciuti */
+.known{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem 2.2rem;margin-top:clamp(2.5rem,5vw,3.5rem)}
+.known h3{display:flex;align-items:center;gap:.7rem;margin:0 0 .2rem;font-size:1.6rem}
+.known h3 svg{width:32px;height:32px;flex:none}
+.known .role{display:block;margin-bottom:.6rem;font:italic 500 1.15rem/1.2 var(--display);color:var(--ice)}
+.known ul{list-style:none;margin:0;padding:0}
+.known li{display:grid;grid-template-columns:48px 1fr;gap:.85rem;align-items:start;margin:0;padding:.9rem 0;border-top:1px solid rgba(229,223,210,.14);color:var(--soft);font-size:1rem}
+.known li svg{width:48px;height:48px}
+.known li b{display:block;margin-bottom:.2rem;font:600 1.3rem/1.1 var(--display);color:var(--porcelain)}
+
+/* stati delle valli */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:1.4rem 0 0}
+.step{padding:1rem 1rem 1.1rem;border-top:4px solid}
+.step b{display:block;margin-bottom:.35rem;font:600 1.5rem/1 var(--display)}
+.step span{color:var(--soft);font-size:.98rem}
+.s1{border-color:var(--red);background:linear-gradient(180deg,rgba(226,71,58,.12),transparent)}
+.s2{border-color:var(--muted);background:linear-gradient(180deg,rgba(170,164,151,.12),transparent)}
+.s3{border-color:var(--ice);background:linear-gradient(180deg,rgba(169,220,228,.12),transparent)}
+
+@media (max-width:1100px){
+  .known,.quattro{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .elenco{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .known,.quattro,.elenco,.elenco.due,.steps{grid-template-columns:minmax(0,1fr)}
+}
+
+/* movimento: solo per chi non lo ha disattivato */
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .l-img img{animation:wake 2.8s cubic-bezier(.2,.65,.2,1) both}
+  .hero-veil{animation:veil 1.6s ease-out both}
+  .studio{animation:rise 1s var(--ease) .25s both}
+  .title .logo{animation:bloom 2s cubic-bezier(.3,.55,.2,1) .3s both}
+  .title .devlog{animation:rise 1s var(--ease) .95s both}
+  .lede{animation:rise 1s var(--ease) 1.1s both}
+  .hero-foot .cta{animation:rise 1s var(--ease) 1.25s both}
+  .fog{animation:drift-a 80s linear infinite}
+  .fog.b{animation:drift-b 120s linear infinite}
+  .road .on .gira{animation:spin 16s linear infinite}
+  .lb[open]{animation:fade .35s ease-out}
+  .menu-btn i{transition:transform .35s var(--ease),opacity .2s}
+  @keyframes wake{from{transform:scale(1.12)}to{transform:scale(1.02)}}
+  @keyframes veil{from{opacity:1}to{opacity:0}}
+  @keyframes bloom{from{--r:38%}to{--r:160%}}
+  @keyframes rise{from{opacity:.4;transform:translate3d(0,18px,0)}}
+  @keyframes drift-a{to{transform:translate3d(-1800px,0,0)}}
+  @keyframes drift-b{from{transform:translate3d(-2400px,0,0)}to{transform:translate3d(0,0,0)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes fade{from{opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){
+  .rot{transition:none}
+  .menu,.menu.open{transition:none}
+}
+/* movimento legato allo scorrere, dove il browser lo sa fare */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .hero-scene,.hero-shade{animation:sink linear both;animation-timeline:scroll(root);animation-range:0 100vh}
+    .hero-copy{animation:lift linear both;animation-timeline:scroll(root);animation-range:0 85vh}
+    .rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
+    .rv.d1{animation-range:entry 8% entry 85%}
+    .rv.d2{animation-range:entry 16% entry 95%}
+    .par{animation:par linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+    .statement{view-timeline:--frase block}
+    .statement .w{animation:lit linear both;animation-timeline:--frase;animation-range:contain calc(var(--i) / var(--n) * 62%) contain calc(var(--i) / var(--n) * 62% + 9%)}
+    @keyframes sink{to{transform:translate3d(0,22vh,0)}}
+    @keyframes lift{to{transform:translate3d(0,-12vh,0);opacity:0}}
+    @keyframes rv{from{opacity:.4;transform:translate3d(0,56px,0)}}
+    @keyframes par{from{translate:0 -6%}to{translate:0 6%}}
+    @keyframes lit{from{opacity:.38}}
+  }
+}
+
+@media (max-width:1023px){
+  .corone-grid{grid-template-columns:minmax(0,1fr)}
+  .corona{max-width:380px}
+  .road{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tile.alta{grid-column:1 / span 5}
+  .tile{grid-column:span 7}
+}
+/* telefono */
+@media (max-width:760px){
+  :root{--nav:60px}
+  .nav .bar{gap:.55rem}
+  .brand{gap:.55rem}
+  .brand img{height:30px}
+  .brand b{font-size:1.14rem;letter-spacing:.12em}
+  .brand i{font-size:1.08rem}
+  .nav-cta{display:none}
+  .menu{right:var(--gut)}
+  .hero{--plinth:clamp(15rem,36svh,19rem)}
+  .studio{margin-bottom:.6rem;font-size:1.08rem}
+  .title .logo{width:min(54vw,13.5rem)}
+  .title .devlog{margin-top:.65rem;letter-spacing:.34em;padding-left:.34em}
+  .cta{flex-direction:column;align-items:stretch;width:min(100%,21rem)}
+  .novita-cards{grid-template-columns:minmax(0,1fr)}
+  .nv-body{padding:1.2rem 1.3rem 1.5rem}
+  .fascia-img{height:62svh}
+  .fascia-img img{object-position:40% 50%}
+  .tiles{grid-template-columns:minmax(0,1fr)}
+  .tile,.tile.alta{grid-column:auto;grid-row:auto;min-height:440px}
+  .canto-band{display:block;min-height:0}
+  .canto-img{position:relative;height:58svh}
+  .canto-band::before{bottom:auto;height:58svh;background:linear-gradient(180deg,var(--ground) 0%,rgba(25,26,24,0) 18%,rgba(25,26,24,0) 70%,var(--ground) 100%)}
+  .canto-img img{object-position:78% 50%}
+  .canto{width:auto;margin:-5rem var(--gut) 0}
+  .cervi{display:block;min-height:0}
+  .cervi-img{position:relative;height:70svh}
+  .cervi::before{bottom:auto;height:70svh;background:linear-gradient(180deg,var(--ground) 0%,rgba(25,26,24,0) 16%,rgba(25,26,24,0) 62%,var(--ground) 100%)}
+  .cervi-img img{object-position:50% 40%}
+  .cervi-text{position:relative;max-width:none;margin:-4rem 0 0;padding:0 var(--gut) 1rem}
+  .banner{display:block;min-height:0}
+  .banner-img{position:relative;display:block;height:74svh;overflow:clip}
+  .banner::before{background:linear-gradient(0deg,var(--ground) 0%,rgba(25,26,24,0) 26%),linear-gradient(180deg,var(--ground) 0%,rgba(25,26,24,0) 24%);height:74svh;bottom:auto}
+  .banner-text{max-width:none;margin:0;padding:1rem var(--gut) 0}
+  .banner-img img{object-position:50% 50%}
+  .moto-tasto{right:var(--gut);bottom:auto;top:1rem}
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .pair .tall{aspect-ratio:1/1}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .split{grid-template-columns:minmax(0,1fr)}
+  .track{display:grid;gap:2.75rem;padding:0 var(--gut);overflow:visible;scroll-snap-type:none}
+  .card{width:auto}
+  .card img{width:100%;height:auto}
+  .card.portrait .zoom{width:72%}
+  .card .tre .zoom{flex:1 1 0;min-width:0}
+  .strip-nav{display:none}
+  .road{grid-template-columns:minmax(0,1fr)}
+  .foot-links{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;column-gap:1.4rem}
+  .foot-links a{padding:0 .4rem;justify-content:center}
+  .foot-links a + a::before{display:none}
+  .foot .nm{height:34px}
+  .lb-stage{inset:4rem .75rem 10rem}
+  .lb-prev,.lb-next{top:auto;bottom:1rem;translate:none}
+  .lb-cap{bottom:4.8rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+}
+/* telefoni stretti: il nome resta, la parola Devlog accanto al logo no */
+@media (max-width:360px){
+  .brand i{display:none}
+}
+@media print{
+  .nav,.menu,.hero-scene,.lb,.strip-nav,.fogs{display:none}
+  .rv,.statement .w,.hero-copy{animation:none !important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main"><span lang="it">Vai al contenuto</span><span lang="en">Skip to content</span></a>
+
+<!-- ============ BARRA IN ALTO ============ -->
+<nav class="nav" aria-label="Genesis Devlog">
+  <div class="bar">
+    <a class="brand" href="#top">
+      <img src="img/genesis-icona.png" alt="" width="124" height="160">
+      <span><b>Genesis</b> <i>Devlog</i></span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html#gioco"><span lang="it">Il mondo</span><span lang="en">The world</span></a>
+      <a href="index.html#canti"><span lang="it">I canti</span><span lang="en">The songs</span></a>
+      <a href="index.html#cantorya"><span lang="it">Cantorya</span><span lang="en">Cantorya</span></a>
+      <a href="#diario" aria-current="page"><span lang="it">Diario</span><span lang="en">Devlog</span></a>
+      <a href="#prossimi"><span lang="it">Prossimi passi</span><span lang="en">What’s next</span></a>
+    </div>
+    <div class="langs" role="group" aria-label="Lingua / Language">
+      <button type="button" data-set-lang="en" aria-pressed="true" aria-label="English">EN</button>
+      <button type="button" data-set-lang="it" aria-pressed="false" aria-label="Italiano">IT</button>
+    </div>
+    <a class="btn sm nav-cta" href="index.html#gioco"><span lang="it">Il mondo</span><span lang="en">The world</span></a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i><i></i></button>
+    <div class="menu" id="menu">
+      <ul>
+        <li><a href="index.html#gioco"><span lang="it">Il mondo</span><span lang="en">The world</span></a></li>
+        <li><a href="index.html#canti"><span lang="it">I canti</span><span lang="en">The songs</span></a></li>
+        <li><a href="index.html#cantorya"><span lang="it">Cantorya</span><span lang="en">Cantorya</span></a></li>
+        <li><a href="#diario" aria-current="page"><span lang="it">Diario</span><span lang="en">Devlog</span></a></li>
+        <li><a href="#prossimi"><span lang="it">Prossimi passi</span><span lang="en">What’s next</span></a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ APERTURA ============ -->
+<header class="hero" id="top">
+  <div class="hero-scene">
+    <div class="layer l-img" data-depth="8">
+      <picture>
+        <source media="(max-aspect-ratio: 4/5)" srcset="img/cantorya-v-640.webp 640w, img/cantorya-v-960.webp 960w" sizes="100vw" width="960" height="1440">
+        <img src="img/cantorya-1280.webp" srcset="img/cantorya-1280.webp 1280w, img/cantorya-2560.webp 2560w" sizes="100vw" width="2560" height="1440" fetchpriority="high"
+          alt="Cantorya as seen from the edge of a meadow: a Nascent seen from behind; on the left, the open ceramic seed."
+          data-alt-it="Cantorya vista dal ciglio di un prato: un Nascente di spalle, a sinistra il seme di ceramica aperto."
+          data-alt-en="Cantorya as seen from the edge of a meadow: a Nascent seen from behind; on the left, the open ceramic seed.">
+      </picture>
+    </div>
+    <canvas class="motes layer" data-depth="22" aria-hidden="true"></canvas>
+  </div>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="hero-veil" aria-hidden="true"></div>
+  <div class="hero-copy">
+    <p class="studio"><span lang="it">NearMint presenta</span><span lang="en">NearMint presents</span></p>
+    <h1 class="title"><img class="logo" src="img/genesis-logo-1200.webp" alt="Genesis" width="1200" height="773"> <span class="devlog">Devlog</span></h1>
+  </div>
+  <div class="hero-foot">
+    <p class="alpha"><span><span lang="it">Alpha prevista</span><span lang="en">Alpha expected</span></span> <span lang="it">settembre 2027</span><span lang="en">September 2027</span></p>
+    <p class="lede"><span lang="it">Il diario di sviluppo di Genesis:<br>come procede il lavoro, dalla voce più recente.</span><span lang="en">The Genesis development log:<br>how the work is going, newest entry first.</span></p>
+    <p class="cta"><a class="btn" href="#diario"><span lang="it">Leggi le voci</span><span lang="en">Read the entries</span></a><a class="btn ghost" href="index.html#gioco"><span lang="it">Scopri il mondo</span><span lang="en">Discover the world</span></a></p>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ DIARIO ============ -->
+<section class="diario" id="diario" aria-labelledby="diario-t">
+  <div class="wrap diario-head">
+    <h2 id="diario-t" class="orn rv"><span lang="it">Diario di sviluppo</span><span lang="en">Development log</span></h2>
+    <p class="rv"><span lang="it">Come procede il lavoro su Genesis, dalla voce più recente.</span><span lang="en">How work on Genesis is going, newest entry first.</span></p>
+  </div>
+
+  <!-- ============ VOCI DEL DIARIO ============
+       La voce più recente sta in alto. Per aggiungerne una: copia un <article class="entry"> intero,
+       incollalo qui sotto, poi cambia data, titolo (con un id nuovo) e testi, in italiano e inglese.
+       Poi aggiorna le schede "Ultime dal diario" in index.html. -->
+
+  <article class="entry" aria-labelledby="voce-8">
+    <header class="wrap rv">
+      <h3 id="voce-8"><span lang="it">Le regole del mondo</span><span lang="en">The rules of the world</span></h3>
+      <p class="lede-entry" lang="it">Abbiamo riscritto la storia di Genesis perché si legga in pochi minuti. Le squadre arrivano a cinque, ogni posizione della corona ha un compito, i canti sono ventiquattro e ognuno ha il suo sigillo, il calore funziona come il mana. È tutto in questa pagina.</p>
+      <p class="lede-entry" lang="en">We rewrote the story of Genesis so it can be read in a few minutes. Squads go up to five, each position of the crown has a role, there are twenty-four songs and each has its own seal, and heat works like mana. It is all on this page.</p>
+    </header>
+  </article>
+
+  <article class="entry" aria-labelledby="voce-7">
+    <header class="wrap rv">
+      <h3 id="voce-7"><span lang="it">La prima alba</span><span lang="en">The first dawn</span></h3>
+      <p class="lede-entry" lang="it">Al margine del bosco dove vi svegliate finiscono gli alberi e comincia Cantorya: il fiume, i paesi, le porte nell'acqua, la Corona spezzata. È la prima veduta della terra dove nascono tutti i giocatori.</p>
+      <p class="lede-entry" lang="en">At the edge of the wood where you wake, the trees end and Cantorya begins: the river, the villages, the doors in the water, the broken Crown. It is the first view of the land where every player is born.</p>
+    </header>
+  </article>
+
+  <article class="entry" aria-labelledby="voce-6">
+    <header class="wrap rv">
+      <h3 id="voce-6"><span lang="it">Che aspetto hai?</span><span lang="en">What do you look like?</span></h3>
+      <p class="lede-entry" lang="it">È la domanda scritta dentro il guscio, ed è la prima cosa che leggerete. La creazione del personaggio comincia lì, e si può già provare in anteprima.</p>
+      <p class="lede-entry" lang="en">It is the question written inside the shell, and the first thing you will read. Character creation starts there, and it can already be tried in preview.</p>
+    </header>
+  </article>
+
+  <article class="entry" aria-labelledby="voce-5">
+    <header class="wrap rv">
+      <h3 id="voce-5"><span lang="it">Quattro colpi e un respiro</span><span lang="en">Four blows and a breath</span></h3>
+      <p class="lede-entry" lang="it">La prima Nascente carica dietro lo scudo, colpisce quattro volte e torna in guardia. È il primo combattimento che possiamo guardare dall'inizio alla fine, ancora come render di prova.</p>
+      <p class="lede-entry" lang="en">The first Nascent charges behind her shield, strikes four times and returns to guard. It is the first fight we can watch from start to finish, still as a test render.</p>
+    </header>
+  </article>
+
+  <article class="entry" aria-labelledby="voce-4">
+    <header class="wrap rv">
+      <h3 id="voce-4"><span lang="it">Ogni posa ha un peso</span><span lang="en">Every pose has weight</span></h3>
+      <p class="lede-entry" lang="it">Le quindici guardie ora partono dal lavoro di animatori professionisti, corpo intero e arma compresa. Si vede da che parte cade il peso, e stoffa, capelli e armi rispondono al passo.</p>
+      <p class="lede-entry" lang="en">The fifteen guards now start from the work of professional animators, full body and weapon included. You can see where the weight falls, and cloth, hair and weapons answer every step.</p>
+    </header>
+  </article>
+
+  <article class="entry" aria-labelledby="voce-3">
+    <header class="wrap rv">
+      <h3 id="voce-3"><span lang="it">Prima l'animale</span><span lang="en">The animal first</span></h3>
+      <p class="lede-entry" lang="it">Le prime bestie sembravano attrezzi, non animali. Le abbiamo rifatte da capo: prima viene l'animale vero, poi quello che il vetro gli fa. Il Segantino e il Tonfaro sono scolpiti.</p>
+      <p class="lede-entry" lang="en">The first beasts looked like tools, not animals. We remade them from scratch: first the real animal, then what the glass does to it. The Sawyer and the Thudder are sculpted.</p>
+    </header>
+  </article>
+
+  <article class="entry" aria-labelledby="voce-2">
+    <header class="wrap rv">
+      <h3 id="voce-2"><span lang="it">Una persona, non un manichino</span><span lang="en">A person, not a mannequin</span></h3>
+      <p class="lede-entry" lang="it">Il primo personaggio sembrava di plastica. Lo abbiamo rifatto: ossa del volto, pelle con i pori, lentiggini, ciglia, capelli che cadono davvero.</p>
+      <p class="lede-entry" lang="en">The first character looked like plastic. We remade it: facial bones, skin with pores, freckles, eyelashes, hair that really falls.</p>
+    </header>
+  </article>
+
+  <article class="entry" aria-labelledby="voce-1">
+    <header class="wrap rv">
+      <h3 id="voce-1"><span lang="it">Il seme ha un nome</span><span lang="en">The seed has a name</span></h3>
+      <p class="lede-entry" lang="it">Genesis ha il suo logo: al centro il seme in cui vi svegliate, ai lati la corona a tre quarti che lo tiene come due mani, e in alto un germoglio.</p>
+      <p class="lede-entry" lang="en">Genesis has its logo: at the centre the seed you wake up in, on either side the three-quarter crown holding it like two hands, and a sprout on top.</p>
+    </header>
+  </article>
+
+</section>
+
+<!-- ============ PROSSIMI PASSI ============ -->
+<section class="prossimi" id="prossimi" aria-labelledby="prossimi-t">
+  <div class="wrap">
+    <h2 id="prossimi-t" class="orn rv"><span lang="it">Prossimi passi</span><span lang="en">What’s next</span></h2>
+    <ol class="road">
+      <li class="on rv">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><g class="gira"><path d="M29.9 10.1A14 14 0 1 1 10.1 10.1" fill="none" stroke="#e5dfd2" stroke-width="4.4"/><path d="M29.9 10.1A14 14 0 1 1 10.1 10.1" fill="none" stroke="#a9dce4" stroke-width="1.4"/></g></svg>
+        <span class="stato"><span lang="it">In lavorazione</span><span lang="en">In progress</span></span>
+        <h3><span lang="it">Le bestie</span><span lang="en">The beasts</span></h3>
+        <p><span lang="it">Segantino e Tonfaro sono scolpiti. Mancano la versione leggera, lo scheletro e le animazioni.</span><span lang="en">The Sawyer and the Thudder are sculpted. They still need a lighter version, a skeleton and animations.</span></p>
+      </li>
+      <li class="on rv d1">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><g class="gira"><path d="M29.9 10.1A14 14 0 1 1 10.1 10.1" fill="none" stroke="#e5dfd2" stroke-width="4.4"/><path d="M29.9 10.1A14 14 0 1 1 10.1 10.1" fill="none" stroke="#a9dce4" stroke-width="1.4"/></g></svg>
+        <span class="stato"><span lang="it">Bozza</span><span lang="en">Blockout</span></span>
+        <h3><span lang="it">Cantorya</span><span lang="en">Cantorya</span></h3>
+        <p><span lang="it">La prima veduta c’è. Ora la terra va costruita da percorrere: ciglio, fiume, paesi e porte.</span><span lang="en">The first view is done. Now the land has to be built to be walked: ledge, river, villages and doors.</span></p>
+      </li>
+      <li class="on rv d2">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><g class="gira"><path d="M29.9 10.1A14 14 0 1 1 10.1 10.1" fill="none" stroke="#e5dfd2" stroke-width="4.4"/><path d="M29.9 10.1A14 14 0 1 1 10.1 10.1" fill="none" stroke="#a9dce4" stroke-width="1.4"/></g></svg>
+        <span class="stato"><span lang="it">In lavorazione</span><span lang="en">In progress</span></span>
+        <h3><span lang="it">I sigilli dei canti</span><span lang="en">The song seals</span></h3>
+        <p><span lang="it">I ventiquattro sigilli sono disegnati. Ora vanno portati nell’interfaccia del gioco.</span><span lang="en">The twenty-four seals are drawn. Now they need to go into the game interface.</span></p>
+      </li>
+      <li class="on rv">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><g class="gira"><path d="M29.9 10.1A14 14 0 1 1 10.1 10.1" fill="none" stroke="#e5dfd2" stroke-width="4.4"/><path d="M29.9 10.1A14 14 0 1 1 10.1 10.1" fill="none" stroke="#a9dce4" stroke-width="1.4"/></g></svg>
+        <span class="stato"><span lang="it">In lavorazione</span><span lang="en">In progress</span></span>
+        <h3><span lang="it">L’interfaccia</span><span lang="en">The interface</span></h3>
+        <p><span lang="it">Combattimento e sacca sono disegnati. Ora vanno provati in movimento.</span><span lang="en">Combat and bag are designed. Next they need testing in motion.</span></p>
+      </li>
+      <li class="on rv d1">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><g class="gira"><path d="M29.9 10.1A14 14 0 1 1 10.1 10.1" fill="none" stroke="#e5dfd2" stroke-width="4.4"/><path d="M29.9 10.1A14 14 0 1 1 10.1 10.1" fill="none" stroke="#a9dce4" stroke-width="1.4"/></g></svg>
+        <span class="stato"><span lang="it">In lavorazione</span><span lang="en">In progress</span></span>
+        <h3><span lang="it">Che aspetto hai?</span><span lang="en">What do you look like?</span></h3>
+        <p><span lang="it">La creazione del personaggio si prova già in anteprima. Ora serve un volto in tre dimensioni, che gira.</span><span lang="en">Character creation can already be tried as a preview. Next it needs a three-dimensional face that turns.</span></p>
+      </li>
+      <li class="rv d2">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M29.9 10.1A14 14 0 1 1 10.1 10.1" fill="none" stroke="#aaa497" stroke-width="1.6"/></svg>
+        <span class="stato"><span lang="it">In preparazione</span><span lang="en">Getting ready</span></span>
+        <h3><span lang="it">Unreal Engine 5</span><span lang="en">Unreal Engine 5</span></h3>
+        <p><span lang="it">Portare personaggi, armature, movimenti e bestie nel motore del gioco.</span><span lang="en">Bringing characters, armour, movement and beasts into the game engine.</span></p>
+      </li>
+      <li class="rv">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M29.9 10.1A14 14 0 1 1 10.1 10.1" fill="none" stroke="#aaa497" stroke-width="1.6"/></svg>
+        <span class="stato"><span lang="it">Stima: settembre 2027</span><span lang="en">Estimate: September 2027</span></span>
+        <h3><span lang="it">L’alpha</span><span lang="en">The alpha</span></h3>
+        <p><span lang="it">La prima versione giocabile, aperta ai giocatori. La data è una stima e può cambiare.</span><span lang="en">The first playable version, open to players. The date is an estimate and may change.</span></p>
+      </li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<!-- ============ PIEDE ============ -->
+<footer class="footer">
+  <div class="wrap foot">
+    <div class="rule foot-mark"><img class="foot-logo" src="img/genesis-logo-1200.webp" alt="Genesis" width="1200" height="773" loading="lazy"></div>
+    <nav class="foot-links" aria-label="Sections" data-label-it="Sezioni" data-label-en="Sections">
+      <a href="index.html#gioco"><span lang="it">Il mondo</span><span lang="en">The world</span></a>
+      <a href="index.html#canti"><span lang="it">I canti</span><span lang="en">The songs</span></a>
+      <a href="index.html#cantorya"><span lang="it">Cantorya</span><span lang="en">Cantorya</span></a>
+      <a href="#diario"><span lang="it">Diario</span><span lang="en">Devlog</span></a>
+      <a href="#prossimi"><span lang="it">Prossimi passi</span><span lang="en">What’s next</span></a>
+    </nav>
+    <div class="langs" role="group" aria-label="Lingua / Language">
+      <button type="button" data-set-lang="en" aria-pressed="true" aria-label="English">EN</button>
+      <button type="button" data-set-lang="it" aria-pressed="false" aria-label="Italiano">IT</button>
+    </div>
+    <p class="chi"><span lang="it">Genesis è un gioco di NearMint, studio indipendente italiano.</span><span lang="en">Genesis is a game by NearMint, an independent Italian studio.</span></p>
+    <p><span lang="it">Anche di NearMint:</span><span lang="en">Also by NearMint:</span> <a href="https://synthoath.netlify.app/">SYNTH//OATH</a></p>
+    <p><span lang="it">Genesis cresce a ogni stagione: terre, canti, fazioni e bestie raccontati qui sono solo i primi. Le immagini sono render di sviluppo e possono cambiare.</span><span lang="en">Genesis grows with every season: the lands, songs, factions and beasts described here are only the first. All images are development renders and may change.</span></p>
+    <div class="foot-base">
+      <p>© 2026 NearMint</p>
+      <img class="nm" src="brand/nearmint.png" alt="NearMint" width="3200" height="800" loading="lazy">
+    </div>
+  </div>
+</footer>
+
+<dialog class="lb" id="lightbox" aria-label="Image">
+  <div class="lb-stage"><img alt=""></div>
+  <p class="lb-cap"></p>
+  <button type="button" class="round lb-prev" aria-label="Previous image" data-label-it="Immagine precedente" data-label-en="Previous image">‹</button>
+  <button type="button" class="round lb-next" aria-label="Next image" data-label-it="Immagine successiva" data-label-en="Next image">›</button>
+  <button type="button" class="round lb-close" autofocus aria-label="Close" data-label-it="Chiudi" data-label-en="Close">×</button>
+</dialog>
+
+<script>
+{
+  const root = document.documentElement;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const glifo = {
+"Canto dell'Issa": "<g transform=\"translate(32 32) scale(1.000) translate(-32.00 -32.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"2.90\"><path d=\"M32 43 V21 M25 28 L32 21 L39 28 M25 43 H39\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.90\" opacity=\".75\"><path d=\"M32 43 V21 M25 28 L32 21 L39 28 M25 43 H39\"/></g></g>",
+"Litania del Ferro": "<g transform=\"translate(32 32) scale(1.000) translate(-32.00 -32.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"2.90\"><path d=\"M25 21 V43 M39 21 V43 M25 27 L39 33 M25 33 L39 39\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.90\" opacity=\".75\"><path d=\"M25 21 V43 M39 21 V43 M25 27 L39 33 M25 33 L39 39\"/></g></g>",
+"Nenia del Silenzio": "<g transform=\"translate(32 32) scale(1.000) translate(-32.00 -32.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"2.90\"><path d=\"M21 32 H43 M21 26 V38 M43 26 V38 M32 22 V27 M32 37 V42\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.90\" opacity=\".75\"><path d=\"M21 32 H43 M21 26 V38 M43 26 V38 M32 22 V27 M32 37 V42\"/></g></g>",
+"Aria del Lampo": "<g transform=\"translate(32 32) scale(0.913) translate(-32.00 -32.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"3.18\"><path d=\"M32 20 V44 M20 32 H44 M25.5 25.5 L38.5 38.5 M38.5 25.5 L25.5 38.5\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.99\" opacity=\".75\"><path d=\"M32 20 V44 M20 32 H44 M25.5 25.5 L38.5 38.5 M38.5 25.5 L25.5 38.5\"/></g></g>",
+"Stornello del Cuneo": "<g transform=\"translate(32 32) scale(0.996) translate(-32.00 -33.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"2.91\"><path d=\"M23 22 H41 L32 39 Z M21 44 H43\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.90\" opacity=\".75\"><path d=\"M23 22 H41 L32 39 Z M21 44 H43\"/></g></g>",
+"Ninnananna delle Bestie": "<g transform=\"translate(32 32) scale(0.917) translate(-33.80 -32.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"3.16\"><path d=\"M38 20 L26 26 V38 L38 44 L32 38 V26 Z\"/><circle cx=\"40\" cy=\"32\" r=\"1.6\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.98\" opacity=\".75\"><path d=\"M38 20 L26 26 V38 L38 44 L32 38 V26 Z\"/><circle cx=\"40\" cy=\"32\" r=\"1.6\"/></g></g>",
+"Saltarello del Passo Lungo": "<g transform=\"translate(32 32) scale(1.158) translate(-30.50 -32.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"2.50\"><path d=\"M21 23 L30 32 L21 41 M31 23 L40 32 L31 41\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.78\" opacity=\".75\"><path d=\"M21 23 L30 32 L21 41 M31 23 L40 32 L31 41\"/></g></g>",
+"Salmo delle Impalcature": "<g transform=\"translate(32 32) scale(0.917) translate(-32.00 -32.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"3.16\"><path d=\"M26 20 V44 M38 20 V44 M26 26 H38 M26 32 H38 M26 38 H38\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.98\" opacity=\".75\"><path d=\"M26 20 V44 M38 20 V44 M26 26 H38 M26 32 H38 M26 38 H38\"/></g></g>",
+"Canzone della Corda Lunga": "<g transform=\"translate(32 32) scale(1.000) translate(-31.50 -31.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"2.90\"><path d=\"M34 20 V37 L29 42 L24 37 V33 M29 20 H39\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.90\" opacity=\".75\"><path d=\"M34 20 V37 L29 42 L24 37 V33 M29 20 H39\"/></g></g>",
+"Ballata dei Piedi Veloci": "<g transform=\"translate(32 32) scale(0.917) translate(-32.00 -30.50)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"3.16\"><path d=\"M20 40 L26 34 L32 40 L38 34 L44 40 M22 26 H42 M37 21 L42 26 L37 31\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.98\" opacity=\".75\"><path d=\"M20 40 L26 34 L32 40 L38 34 L44 40 M22 26 H42 M37 21 L42 26 L37 31\"/></g></g>",
+"Ritornello dell'Orma": "<g transform=\"translate(32 32) scale(0.996) translate(-32.00 -32.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"2.91\"><path d=\"M43 21 H21 V43 H43 V27 H27 V37 H37 V32\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.90\" opacity=\".75\"><path d=\"M43 21 H21 V43 H43 V27 H27 V37 H37 V32\"/></g></g>",
+"Barcarola del Vento": "<g transform=\"translate(32 32) scale(0.917) translate(-32.00 -32.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"3.16\"><path d=\"M32 44 V20 M32 26 L26 21 M32 26 L38 21 M32 32 L26 27 M32 32 L38 27 M32 38 L27 33 M32 38 L37 33\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.98\" opacity=\".75\"><path d=\"M32 44 V20 M32 26 L26 21 M32 26 L38 21 M32 32 L26 27 M32 32 L38 27 M32 38 L27 33 M32 38 L37 33\"/></g></g>",
+"Rintocco della Lama": "<g transform=\"translate(32 32) scale(0.953) translate(-31.50 -32.50)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"3.04\"><path d=\"M25 39 L43 21 M22 31 L33 42 M20 44 L25 39\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.94\" opacity=\".75\"><path d=\"M25 39 L43 21 M22 31 L33 42 M20 44 L25 39\"/></g></g>",
+"Marcia della Crepa": "<g transform=\"translate(32 32) scale(0.917) translate(-31.50 -32.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"3.16\"><path d=\"M30 20 L26 30 L36 32 L30 44 M36 32 L42 28 M26 30 L21 28\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.98\" opacity=\".75\"><path d=\"M30 20 L26 30 L36 32 L30 44 M36 32 L42 28 M26 30 L21 28\"/></g></g>",
+"Tarantella delle Schegge": "<g transform=\"translate(32 32) scale(1.044) translate(-30.50 -33.50)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"2.78\"><path d=\"M20 31 L28 23 M23 23 H28 V28 M24 39 L34 29 M29 29 H34 V34 M31 44 L41 34 M36 34 H41 V39\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.86\" opacity=\".75\"><path d=\"M20 31 L28 23 M23 23 H28 V28 M24 39 L34 29 M29 29 H34 V34 M31 44 L41 34 M36 34 H41 V39\"/></g></g>",
+"Lamento della Fornace": "<g transform=\"translate(32 32) scale(0.957) translate(-32.00 -32.50)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"3.03\"><path d=\"M22 44 V31 L32 21 L42 31 V44 Z M28 44 L32 34 L36 44\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.94\" opacity=\".75\"><path d=\"M22 44 V31 L32 21 L42 31 V44 Z M28 44 L32 34 L36 44\"/></g></g>",
+"Elegia della Vena Aperta": "<g transform=\"translate(32 32) scale(0.917) translate(-32.00 -32.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"3.16\"><path d=\"M20 32 L32 23 L44 32 L32 41 Z M33 25 L30 31 L34 33 L31 39\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.98\" opacity=\".75\"><path d=\"M20 32 L32 23 L44 32 L32 41 Z M33 25 L30 31 L34 33 L31 39\"/></g></g>",
+"Inno del Fuoco Lungo": "<g transform=\"translate(32 32) scale(0.957) translate(-32.50 -32.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"3.03\"><path d=\"M21 27 V37 M24 32 L43 23 M24 32 H44 M24 32 L43 41\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.94\" opacity=\".75\"><path d=\"M21 27 V37 M24 32 L43 23 M24 32 H44 M24 32 L43 41\"/></g></g>",
+"Serenata del Tepore": "<g transform=\"translate(32 32) scale(1.100) translate(-30.50 -33.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"2.64\"><path d=\"M25 43 L22 38 L25 33 L22 28 L25 23 M32 43 L29 38 L32 33 L29 28 L32 23 M39 43 L36 38 L39 33 L36 28 L39 23\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.82\" opacity=\".75\"><path d=\"M25 43 L22 38 L25 33 L22 28 L25 23 M32 43 L29 38 L32 33 L29 28 L32 23 M39 43 L36 38 L39 33 L36 28 L39 23\"/></g></g>",
+"Corale delle Spalle": "<g transform=\"translate(32 32) scale(1.000) translate(-32.00 -32.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"2.90\"><path d=\"M21 24 H43 V40 H21 Z M21 32 H43 M28 24 V32 M36 24 V32 M32 32 V40\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.90\" opacity=\".75\"><path d=\"M21 24 H43 V40 H21 Z M21 32 H43 M28 24 V32 M36 24 V32 M32 32 V40\"/></g></g>",
+"Madrigale dello Smalto": "<g transform=\"translate(32 32) scale(0.917) translate(-32.00 -32.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"3.16\"><path d=\"M32 20 L42 24 V32 L32 44 L22 32 V24 Z M32 25 V39\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.98\" opacity=\".75\"><path d=\"M32 20 L42 24 V32 L32 44 L22 32 V24 Z M32 25 V39\"/></g></g>",
+"Mattutino dei Caduti": "<g transform=\"translate(32 32) scale(0.917) translate(-32.00 -31.00)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"3.16\"><path d=\"M20 40 H44 M25 40 V36 L29 32 H35 L39 36 V40 M32 28 V22 M25 30 L21 26 M39 30 L43 26\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.98\" opacity=\".75\"><path d=\"M20 40 H44 M25 40 V36 L29 32 H35 L39 36 V40 M32 28 V22 M25 30 L21 26 M39 30 L43 26\"/></g></g>",
+"Canone del Turno": "<g transform=\"translate(32 32) scale(0.917) translate(-32.00 -31.50)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"3.16\"><path d=\"M20 42 L32 21 L44 42 M25 42 L32 30 L39 42 M30 42 L32 38.5 L34 42\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.98\" opacity=\".75\"><path d=\"M20 42 L32 21 L44 42 M25 42 L32 30 L39 42 M30 42 L32 38.5 L34 42\"/></g></g>",
+"Veglia della Brace": "<g transform=\"translate(32 32) scale(0.957) translate(-32.00 -31.50)\" fill=\"none\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"><g stroke=\"var(--ice)\" stroke-width=\"3.03\"><path d=\"M22 43 L42 36 M22 36 L42 43 M32 20 L37 29 L32 33 L27 29 Z\"/></g><g stroke=\"var(--deep)\" stroke-width=\"0.94\" opacity=\".75\"><path d=\"M22 43 L42 36 M22 36 L42 43 M32 20 L37 29 L32 33 L27 29 Z\"/></g></g>"
+};
+  const ring = (r, n) => `<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(${r} 32 32)" fill="none"><path d="M 49.7 14.3 A 25 25 0 1 1 14.3 14.3" stroke="var(--porcelain)" stroke-width="4.2"/><path d="M 49.7 14.3 A 25 25 0 1 1 14.3 14.3" stroke="var(--deep)" stroke-width="1.1" opacity=".7"/><path d="M 46.5 17.5 A 20.5 20.5 0 1 1 17.5 17.5" stroke="var(--porcelain)" stroke-width="1" opacity=".45"/><path d="M 23 10 L 32 3 L 41 10" stroke="var(--ice)" stroke-width="2.6" stroke-linejoin="miter"/></g>${n && glifo[n] ? glifo[n] : '<path d="M28 32 L32 28 L36 32 L32 36 Z" fill="var(--ice)"/>'}</svg>`;
+  const POS = {
+    it: { alto: [0, "Verso l'alto", 'Stordimento'], basso: [180, 'Verso il basso', 'Mobilità'], destra: [90, 'Verso destra', 'Danno'], sinistra: [270, 'Verso sinistra', 'Supporto'] },
+    en: { alto: [0, 'Upward', 'Stun'], basso: [180, 'Downward', 'Mobility'], destra: [90, 'To the right', 'Damage'], sinistra: [270, 'To the left', 'Support'] }
+  };
+  // [chiave del simbolo, posizione, nome IT, nome EN, testo IT, testo EN]
+  const CANTI = [
+    ["Canto dell'Issa", 'alto', "Canto dell'Issa", 'Heave-Ho Chant', "Un'ondata di calore solleva da terra i nemici che hai davanti, li allontana e li stordisce per qualche istante.", 'A wave of heat lifts the enemies in front of you off the ground, pushes them back and stuns them for a moment.'],
+    ['Saltarello del Passo Lungo', 'basso', 'Saltarello del Passo Lungo', 'Jig of the Long Stride', 'Ti lanci in avanti di qualche metro e passi attraverso i colpi senza prenderli.', 'You lunge forward a few metres and pass through blows without taking them.'],
+    ['Rintocco della Lama', 'destra', 'Rintocco della Lama', 'Toll of the Blade', "Un fendente di luce parte dall'arma e taglia il vetro, anche a distanza. Sulla vena rossa fa il doppio del danno.", 'A slash of light leaves your weapon and cuts the glass, even at a distance. On the red vein it deals double damage.'],
+    ['Serenata del Tepore', 'sinistra', 'Serenata del Tepore', 'Serenade of Warmth', "Un soffio caldo chiude le crepe dei compagni vicini, li cura e ridà loro un po' di smalto.", 'A warm breath closes the cracks of your nearby companions, heals them and gives back some of their glaze.']
+  ];
+  const NOTI = [
+    ['Litania del Ferro', 'alto', 'Litania del Ferro', 'Litany of Iron', "Un anello di ceramica si chiude attorno alle zampe di un nemico e lo inchioda a terra per qualche secondo.", 'A ring of ceramic closes around an enemy’s legs and pins it to the ground for a few seconds.'],
+    ['Nenia del Silenzio', 'alto', 'Nenia del Silenzio', 'Dirge of Silence', 'Spegne il rumore di attrezzo di una bestia: finché resta muta non può attaccare.', 'Silences a beast’s tool sound: while it stays mute it cannot attack.'],
+    ['Aria del Lampo', 'alto', 'Aria del Lampo', 'Aria of the Flash', 'Un lampo bianco acceca i nemici che hai davanti: per qualche istante sbagliano tutti i colpi.', 'A white flash blinds the enemies in front of you: for a moment every blow they throw misses.'],
+    ['Stornello del Cuneo', 'alto', 'Stornello del Cuneo', 'Ditty of the Wedge', 'Pianti un cuneo di ceramica davanti a te: il primo nemico che carica ci sbatte contro e cade stordito.', 'You plant a ceramic wedge in front of you: the first enemy that charges slams into it and falls stunned.'],
+    ['Ninnananna delle Bestie', 'alto', 'Ninnananna delle Bestie', 'Lullaby for Beasts', 'Un canto lento e basso: le bestie vicine rallentano fino quasi a fermarsi. Si rompe appena qualcuno le colpisce.', 'A slow, low song: nearby beasts slow down until they almost stop. It breaks as soon as someone hits them.'],
+    ['Salmo delle Impalcature', 'basso', 'Salmo delle Impalcature', 'Psalm of the Scaffolds', 'Una rampa di ceramica ti spunta sotto i piedi e ti lancia in alto, su tetti, sporgenze e colonne.', 'A ceramic ramp springs up under your feet and launches you high, onto roofs, ledges and columns.'],
+    ['Canzone della Corda Lunga', 'basso', 'Canzone della Corda Lunga', 'Song of the Long Rope', 'Una catena di luce si aggancia a una sporgenza lontana e ti tira fin lì.', 'A chain of light hooks onto a distant ledge and pulls you there.'],
+    ['Ballata dei Piedi Veloci', 'basso', 'Ballata dei Piedi Veloci', 'Ballad of Swift Feet', 'Lasci dietro di te una striscia di smalto liscio: chi ci corre sopra, tu e i compagni, va più veloce.', 'You leave a strip of smooth glaze behind you: whoever runs on it, you and your companions, goes faster.'],
+    ["Ritornello dell'Orma", 'basso', "Ritornello dell'Orma", 'Refrain of the Footprint', 'Segni il punto in cui sei. Qualche secondo dopo, ovunque tu sia, ci torni in un lampo.', 'You mark the spot where you stand. A few seconds later, wherever you are, you return there in a flash.'],
+    ['Barcarola del Vento', 'basso', 'Barcarola del Vento', 'Barcarolle of the Wind', 'Rallenti la caduta e plani a lungo, anche dalle impalcature più alte.', 'You slow your fall and glide a long way, even from the highest scaffolds.'],
+    ['Marcia della Crepa', 'destra', 'Marcia della Crepa', 'March of the Crack', "Batti l'arma a terra: il vetro intorno a te si crepa in cerchio e ferisce tutti i nemici vicini.", 'You strike the ground with your weapon: the glass around you cracks in a circle and wounds every nearby enemy.'],
+    ['Tarantella delle Schegge', 'destra', 'Tarantella delle Schegge', 'Reel of Shards', 'Spari tre schegge di ceramica rovente che seguono il nemico più vicino.', 'You fire three shards of red-hot ceramic that chase the nearest enemy.'],
+    ['Lamento della Fornace', 'destra', 'Lamento della Fornace', 'Lament of the Kiln', 'Accendi una pozza di brace a terra: brucia chi ci resta sopra.', 'You light a pool of embers on the ground: it burns whoever stays on it.'],
+    ['Elegia della Vena Aperta', 'destra', 'Elegia della Vena Aperta', 'Elegy of the Open Vein', 'Un colpo lento e pesante che apre la vena rossa e la lascia scoperta per qualche secondo: i compagni la colpiscono più forte.', 'A slow, heavy blow that opens the red vein and leaves it exposed for a few seconds: your companions hit it harder.'],
+    ['Inno del Fuoco Lungo', 'destra', 'Inno del Fuoco Lungo', 'Hymn of the Long Fire', 'Un getto di calore continuo davanti a te. Fa molto danno, e ti costa molto calore.', 'A continuous jet of heat in front of you. It deals a lot of damage, and costs you a lot of heat.'],
+    ['Corale delle Spalle', 'sinistra', 'Corale delle Spalle', 'Chorale of Shoulders', 'Alle tue spalle si alza una parete di ceramica che para i colpi a chi sta dietro di te.', 'A ceramic wall rises at your back and blocks the blows aimed at whoever stands behind you.'],
+    ['Madrigale dello Smalto', 'sinistra', 'Madrigale dello Smalto', 'Madrigal of Glaze', 'Copri un compagno con uno strato lucido che assorbe il prossimo colpo.', 'You cover a companion with a glossy layer that absorbs the next blow.'],
+    ['Mattutino dei Caduti', 'sinistra', 'Mattutino dei Caduti', 'Matins for the Fallen', 'Rimetti in piedi un compagno caduto, anche da lontano.', 'You raise a fallen companion, even from afar.'],
+    ['Canone del Turno', 'sinistra', 'Canone del Turno', 'Canon of the Shift', 'Per qualche secondo i canti dei compagni vicini costano meno calore.', 'For a few seconds, your nearby companions’ songs cost less heat.'],
+    ['Veglia della Brace', 'sinistra', 'Veglia della Brace', 'Vigil of the Embers', 'Lasci a terra un piccolo fuoco: chi ci sta vicino recupera calore molto più in fretta.', 'You leave a small fire on the ground: whoever stays near it recovers heat much faster.']
+  ];
+  const TUTTI = CANTI.concat(NOTI);
+  const TERRE = [
+    ['Ulvenna', "Una gola piena di vento e di canne d'organo alte come campanili.", 'A gorge full of wind and organ pipes as tall as bell towers.'],
+    ['Draccia', 'Un altopiano nero attraversato da fiumi di metallo fuso.', 'A black plateau crossed by rivers of molten metal.'],
+    ['Ossel', 'Una distesa di neve bianca che si mangia i suoni.', 'An expanse of white snow that swallows every sound.'],
+    ['Cardela', 'Pianure di stoffa tessute da un telaio grande come una cattedrale.', 'Plains of cloth woven by a loom as big as a cathedral.'],
+    ['Quorna', "Una città mezza sott'acqua, dove ha sede il tribunale.", 'A half-sunken city, seat of the court.'],
+    ['Ivrasco', 'Un mare di sale piantato di specchi.', 'A sea of salt planted with mirrors.'],
+    ['Felgora', 'Una serra immensa, lasciata crescere per secoli.', 'An immense greenhouse, left to grow for centuries.'],
+    ['Morcheva', "L'interno della Corona, nero di fuliggine.", 'The inside of the Crown, black with soot.'],
+    ['Lumea', 'Una città perfetta e vuota, dove non si combatte: diventerà la casa comune dei giocatori.', 'A perfect, empty city where nobody fights: it will become the shared home of all players.']
+  ];
+  const PERSONE = [
+    ['Compieta', 'Compline', '58 anni, ripara brocche. È la prima persona che incontri. Parla poco e non sopporta i ringraziamenti.', 'Non ringraziare. Paga.', '58, mends jugs. The first person you meet. Speaks little and cannot stand being thanked.', "Don't thank me. Pay."],
+    ['Terza', 'Terce', '71 anni, levatrice della Pelma. Ha tirato fuori dai gusci 340 Nascenti.', 'Respira. No, quello è sbuffare.', '71, midwife of the Pelma. Has pulled 340 Nascents out of their shells.', "Breathe. No, that's huffing."],
+    ['Nona', 'None', '34 anni, scava per gli Ozzeni. Porta al collo cinque chiavi di casa, e non dice di chi sono.', '', '34, digs for the Ozzeni. Wears five house keys around the neck, and won’t say whose they are.', ''],
+    ['Domenica Trave', 'Sunday Rafter', "44 anni, capo del Gardeno. Nata su un'impalcatura, il pavimento fermo le dà la nausea.", '', '44, head of the Gardeno. Born on a scaffold: a floor that does not sway brings on nausea.', ''],
+    ['Festa', 'Feast', '47 anni, guida dei Vessi. Non parla da 32 anni.', '', '47, leader of the Vessi. Has not spoken in 32 years.', ''],
+    ['Bisesto', 'Leap Day', 'Mercante dei Murgani. Dice sempre la verità, perché così vende meglio.', '', 'Merchant of the Murgani. Always tells the truth, because it sells better.', ''],
+    ['Vigilia', 'Vigil', 'Capocantiere dei Prevani, quasi mille anni.', 'Il cantiere chiude alle diciotto. Può riprendere a odiarmi domani alle sette.', 'Foreman of the Prevani, almost a thousand years old.', 'The site closes at six. You may resume hating me tomorrow at seven.'],
+    ['Mezzanotte', 'Midnight', 'Giudice della Corba. Quando parla balbetta, ma le sentenze le canta senza sbagliare.', '', 'Judge of the Corba. Stammers when speaking, but sings every sentence without a slip.', '']
+  ];
+
+
+  /* canti, terre e persone: stessi dati della lore, in tutte e due le lingue */
+  const tt = (a, b) => `<span lang="it">${a}</span><span lang="en">${b}</span>`;
+  const A = POS.it, B = POS.en;
+  document.querySelectorAll('.mestiere .ico').forEach(s => { s.innerHTML = ring(Number(s.dataset.r), s.dataset.canto); });
+  document.querySelectorAll('[data-primo]').forEach(s => {
+    const c = CANTI.find(x => x[0] === s.dataset.primo);
+    if (c) s.innerHTML = tt(`<b>${c[2]}.</b> ${c[4]}`, `<b>${c[3]}.</b> ${c[5]}`);
+  });
+  const known = document.getElementById('known-list');
+  if (known) known.innerHTML = ['alto', 'basso', 'destra', 'sinistra'].map(k =>
+    `<div class="rv"><h3>${ring(A[k][0])}${tt(A[k][1], B[k][1])}</h3><span class="role">${tt(A[k][2], B[k][2])}</span><ul>${NOTI.filter(c => c[1] === k).map(c => `<li>${ring(A[k][0], c[0])}<div><b>${tt(c[2], c[3])}</b>${tt(c[4], c[5])}</div></li>`).join('')}</ul></div>`).join('');
+  const terre = document.getElementById('terre-list');
+  if (terre) terre.innerHTML = TERRE.map(x => `<li class="rv"><b>${x[0]}</b><span>${tt(x[1], x[2])}</span></li>`).join('');
+  const persone = document.getElementById('persone-list');
+  if (persone) persone.innerHTML = PERSONE.map(p => `<li class="rv"><b>${tt(p[0], p[1])}</b><span>${tt(p[2] + (p[3] ? ` «${p[3]}»` : ''), p[4] + (p[5] ? ` “${p[5]}”` : ''))}</span></li>`).join('');
+
+  /* ultime dal diario: le due voci più in alto del diario diventano due schede */
+  const novita = document.querySelector('.novita');
+  const schede = novita && novita.querySelector('.novita-cards');
+  if (schede) {
+    Array.from(document.querySelectorAll('.diario article.entry')).slice(0, 2).forEach((voce, n) => {
+      const h = voce.querySelector('h3[id]');
+      if (!h) return;
+      const img = voce.querySelector('img');
+      const vid = voce.querySelector('video[poster]');
+      const pic = voce.dataset.copertina || (img ? img.getAttribute('src') : '') || (vid ? vid.getAttribute('poster') : '');
+      const a = document.createElement('a');
+      a.className = 'nv-card rv' + (n ? ' d1' : '');
+      a.href = '#' + h.id;
+      if (pic) {
+        const box = document.createElement('span');
+        box.className = 'nv-img';
+        const im = document.createElement('img');
+        im.src = pic;
+        im.alt = '';
+        im.loading = 'lazy';
+        im.decoding = 'async';
+        box.append(im);
+        a.append(box);
+      }
+      const body = document.createElement('div');
+      body.className = 'nv-body';
+      const t = voce.querySelector('time');
+      if (t) body.append(t.cloneNode(true));
+      const title = document.createElement('h3');
+      title.className = 'nv-title';
+      title.innerHTML = h.innerHTML;
+      body.append(title);
+      voce.querySelectorAll('.lede-entry').forEach(p => {
+        const q = document.createElement('p');
+        q.className = 'nv-text';
+        q.lang = p.lang;
+        q.textContent = p.textContent;
+        body.append(q);
+      });
+      const more = document.createElement('span');
+      more.className = 'nv-more';
+      more.innerHTML = '<span lang="it">Leggi la voce</span><span lang="en">Read the entry</span>';
+      body.append(more);
+      a.append(body);
+      schede.append(a);
+    });
+    if (schede.children.length) novita.hidden = false;
+  }
+
+  /* lingua: la pagina si apre sempre in inglese; IT e EN in alto la cambiano */
+  const pick = () => 'en';
+  const setLang = (l, save) => {
+    root.lang = l;
+    root.dataset.lang = l;
+    document.querySelectorAll('[data-alt-' + l + ']').forEach(el => { el.alt = el.getAttribute('data-alt-' + l); });
+    document.querySelectorAll('[data-label-' + l + ']').forEach(el => { el.setAttribute('aria-label', el.getAttribute('data-label-' + l)); });
+    document.querySelectorAll('[data-set-lang]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.setLang === l)); });
+    const lb = document.getElementById('lightbox');
+    if (lb) lb.setAttribute('aria-label', l === 'it' ? 'Immagine' : 'Image');
+  };
+  setLang(pick(), false);
+  document.querySelectorAll('[data-set-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.setLang, true)));
+
+  /* menu in alto: si apre col tasto, si chiude con Esc, toccando fuori o scegliendo una sezione */
+  const menuBtn = document.querySelector('.menu-btn');
+  const menu = document.getElementById('menu');
+  if (menuBtn && menu) {
+    const isOpen = () => menuBtn.getAttribute('aria-expanded') === 'true';
+    const setMenu = open => { menuBtn.setAttribute('aria-expanded', String(open)); menu.classList.toggle('open', open); };
+    menuBtn.addEventListener('click', () => setMenu(!isOpen()));
+    menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) { setMenu(false); menuBtn.focus(); } });
+    document.addEventListener('click', e => { if (isOpen() && !menu.contains(e.target) && !menuBtn.contains(e.target)) setMenu(false); });
+  }
+
+  /* voce del menu accesa secondo la sezione che si sta leggendo */
+  const navLinks = Array.from(document.querySelectorAll('.menu a, .nav-links a'));
+  const sectionObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => {
+        if (a.getAttribute('href') === '#' + e.target.id) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  navLinks.forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s) sectionObserver.observe(s); });
+
+  /* frase del mondo: le parole si accendono mentre scorri */
+  if (!still && window.CSS && CSS.supports('animation-timeline: view()')) {
+    document.querySelectorAll('.statement').forEach(p => {
+      const words = p.textContent.trim().split(/\s+/);
+      p.textContent = '';
+      words.forEach((w, i) => {
+        const s = document.createElement('span');
+        s.className = 'w';
+        s.style.setProperty('--i', i);
+        s.style.setProperty('--n', words.length);
+        s.textContent = w;
+        p.append(s, ' ');
+      });
+    });
+  }
+
+  /* apertura: pulviscolo che sale nella nebbia */
+  const cv = document.querySelector('.motes');
+  if (cv && !still && cv.getContext) {
+    const ctx = cv.getContext('2d');
+    let W = 0, H = 0, ps = [], on = false, raf = 0, last = 0;
+    const make = fresh => ({
+      x: Math.random() * W, y: fresh ? Math.random() * H : H + 12,
+      r: .5 + Math.random() ** 2 * 2.3, vy: 5 + Math.random() * 14, vx: (Math.random() - .5) * 6,
+      ph: Math.random() * 6.283, sp: .6 + Math.random() * 1.6, ice: Math.random() < .3
+    });
+    const size = () => {
+      const d = Math.min(2, window.devicePixelRatio || 1);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+      ps = Array.from({ length: Math.round(Math.min(110, W * H / 14000)) }, () => make(true));
+    };
+    const frame = t => {
+      const dt = Math.min(.05, (t - last) / 1000 || 0);
+      last = t;
+      ctx.clearRect(0, 0, W, H);
+      for (const p of ps) {
+        p.y -= p.vy * dt;
+        p.x += (p.vx + Math.sin(p.ph + t / 1700) * 5) * dt;
+        if (p.y < -12 || p.x < -12 || p.x > W + 12) Object.assign(p, make(false));
+        const fade = Math.max(0, Math.min(1, (H - p.y) / (H * .2)) * Math.min(1, p.y / (H * .35)));
+        const a = fade * (.25 + .75 * (.5 + .5 * Math.sin(p.ph + t / 1000 * p.sp)));
+        const c = p.ice ? '169,220,228' : '240,234,220';
+        ctx.fillStyle = 'rgba(' + c + ',' + (a * .85).toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+        if (p.r > 1.5) {
+          ctx.fillStyle = 'rgba(' + c + ',' + (a * .1).toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, 6.283); ctx.fill();
+        }
+      }
+      raf = on ? requestAnimationFrame(frame) : 0;
+    };
+    const start = () => { if (!on) { on = true; last = performance.now(); raf = requestAnimationFrame(frame); } };
+    const stop = () => { on = false; cancelAnimationFrame(raf); raf = 0; };
+    size();
+    const moteResize = new ResizeObserver(size);
+    moteResize.observe(cv);
+    const moteView = new IntersectionObserver(([e]) => { if (e.isIntersecting) start(); else stop(); });
+    moteView.observe(cv);
+  }
+
+  /* apertura: con il mouse la scena prende profondità */
+  const hero = document.querySelector('.hero');
+  if (hero && !still && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const layers = Array.from(hero.querySelectorAll('[data-depth]'));
+    let tx = 0, ty = 0, cx = 0, cy = 0, af = 0;
+    const step = () => {
+      cx += (tx - cx) * .06; cy += (ty - cy) * .06;
+      layers.forEach(l => {
+        const d = Number(l.dataset.depth);
+        l.style.transform = 'translate3d(' + (cx * d).toFixed(2) + 'px,' + (cy * d).toFixed(2) + 'px,0)';
+      });
+      af = Math.abs(tx - cx) + Math.abs(ty - cy) > .002 ? requestAnimationFrame(step) : 0;
+    };
+    hero.addEventListener('pointermove', e => {
+      const r = hero.getBoundingClientRect();
+      tx = -((e.clientX - r.left) / r.width - .5) * 2;
+      ty = -((e.clientY - r.top) / r.height - .5) * 2;
+      if (!af) af = requestAnimationFrame(step);
+    });
+    hero.addEventListener('pointerleave', () => { tx = 0; ty = 0; if (!af) af = requestAnimationFrame(step); });
+  }
+
+  /* corona: il vuoto gira verso il mestiere; da sola li mostra tutti finché non la tocchi */
+  const corona = document.querySelector('.corona');
+  const rot = corona && corona.querySelector('.rot');
+  const mestieri = Array.from(document.querySelectorAll('.mestiere'));
+  if (corona && rot && mestieri.length) {
+    const order = ['alto', 'destra', 'basso', 'sinistra'];
+    const angle = { alto: 0, destra: 90, basso: 180, sinistra: 270 };
+    let cur = 0, active = 'alto', timer = 0, touched = false;
+    const turn = q => {
+      const d = ((angle[q] - cur) % 360 + 540) % 360 - 180;
+      cur += d;
+      rot.style.transform = 'rotate(' + cur + 'deg)';
+      active = q;
+      corona.dataset.active = q;
+      mestieri.forEach(m => {
+        const on = m.dataset.q === q;
+        m.classList.toggle('on', on);
+        const b = m.querySelector('button');
+        if (b) b.setAttribute('aria-pressed', String(on));
+      });
+    };
+    const hold = () => { touched = true; if (timer) { clearInterval(timer); timer = 0; } };
+    mestieri.forEach(m => {
+      const pick = () => { hold(); turn(m.dataset.q); };
+      m.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pick(); });
+      m.addEventListener('click', pick);
+      const b = m.querySelector('button');
+      if (b) b.addEventListener('focus', pick);
+    });
+    if (!still) {
+      const coroneView = new IntersectionObserver(([e]) => {
+        if (touched) return;
+        if (e.isIntersecting && !timer) timer = setInterval(() => turn(order[(order.indexOf(active) + 1) % 4]), 2600);
+        else if (!e.isIntersecting && timer) { clearInterval(timer); timer = 0; }
+      }, { threshold: .4 });
+      coroneView.observe(corona);
+    }
+  }
+
+  /* diario: striscia di immagini con frecce e tasti */
+  document.querySelectorAll('.strip').forEach(st => {
+    const track = st.querySelector('.track');
+    const prev = st.querySelector('.prev');
+    const next = st.querySelector('.next');
+    const cards = track ? track.querySelectorAll('.card') : [];
+    if (!track || !prev || !next || !cards.length) return;
+    const by = dir => {
+      const w = cards[0].getBoundingClientRect().width + 24;
+      track.scrollBy({ left: dir * w, behavior: still ? 'auto' : 'smooth' });
+    };
+    prev.addEventListener('click', () => by(-1));
+    next.addEventListener('click', () => by(1));
+    track.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); by(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); by(-1); }
+    });
+    const ends = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.target === cards[0]) prev.disabled = e.intersectionRatio > .97;
+      if (e.target === cards[cards.length - 1]) next.disabled = e.intersectionRatio > .97;
+    }), { root: track, threshold: [0, .5, .97, 1] });
+    ends.observe(cards[0]);
+    ends.observe(cards[cards.length - 1]);
+  });
+
+  /* video del diario: parte solo quando si vede, si può fermare, resta fermo per chi ha ridotto il movimento */
+  document.querySelectorAll('video.moto').forEach(v => {
+    const b = v.closest('.banner') && v.closest('.banner').querySelector('.moto-tasto');
+    let stopped = still, seen = false;
+    const label = () => {
+      if (!b) return;
+      const f = stopped ? ['Fai partire il video', 'Play the video'] : ['Ferma il video', 'Pause the video'];
+      b.dataset.labelIt = f[0];
+      b.dataset.labelEn = f[1];
+      b.setAttribute('aria-label', root.lang === 'it' ? f[0] : f[1]);
+      b.textContent = stopped ? '▶' : '❚❚';
+    };
+    const go = () => {
+      if (seen && !stopped) { const q = v.play(); if (q) q.catch(() => { stopped = true; label(); }); }
+      else v.pause();
+    };
+    if (b) {
+      b.hidden = false;
+      label();
+      b.addEventListener('click', () => { stopped = !stopped; label(); go(); });
+    }
+    const videoView = new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }, { threshold: .2 });
+    videoView.observe(v);
+  });
+
+  /* immagini a schermo intero */
+  const dlg = document.getElementById('lightbox');
+  const links = Array.from(document.querySelectorAll('a.zoom'));
+  if (dlg && typeof dlg.showModal === 'function' && links.length) {
+    const big = dlg.querySelector('.lb-stage img');
+    const cap = dlg.querySelector('.lb-cap');
+    let i = 0;
+    big.addEventListener('load', () => big.classList.remove('wait'));
+    const show = n => {
+      i = (n + links.length) % links.length;
+      const a = links[i];
+      const t = a.querySelector('img');
+      big.classList.add('wait');
+      big.removeAttribute('src');
+      big.width = Number(a.dataset.w) || 0;
+      big.height = Number(a.dataset.h) || 0;
+      big.alt = t ? t.alt : '';
+      big.src = a.href;
+      cap.textContent = t ? t.alt : '';
+    };
+    links.forEach((a, n) => a.addEventListener('click', e => {
+      e.preventDefault();
+      show(n);
+      dlg.showModal();
+    }));
+    dlg.querySelector('.lb-prev').addEventListener('click', () => show(i - 1));
+    dlg.querySelector('.lb-next').addEventListener('click', () => show(i + 1));
+    dlg.querySelector('.lb-close').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); show(i + 1); }
+    });
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  }
+}
+</script>
+</body>
+</html>
