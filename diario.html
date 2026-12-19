@@ -611,6 +611,24 @@ body::after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;opa
   .nav,.menu,.hero-scene,.lb,.strip-nav,.fogs{display:none}
   .rv,.statement .w,.hero-copy{animation:none !important}
 }
+/* pezzi di ambientazione: la striscia scorre di lato anche sul telefono */
+.pezzi{margin-top:clamp(3.5rem,7vw,5.5rem)}
+.pezzi .testa{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;margin-bottom:1.6rem}
+.pezzi .testa h4{font-size:clamp(1.9rem,3vw,2.4rem)}
+.pezzi .testa p{margin:0}
+.pezzi .testa .strip-nav{flex:none;padding:0}
+.pezzi .track{--h:clamp(340px,36vw,500px)}
+.pezzi .card{width:calc(var(--h)*.8)}
+@media (max-width:760px){
+  .entry .duo{grid-template-columns:minmax(0,1fr)}
+  .pezzi .testa{display:block}
+  .pezzi .track{--h:min(98vw,400px);display:flex;gap:1rem;padding:0 var(--gut) 1rem;overflow-x:auto;scroll-snap-type:x mandatory}
+  .pezzi .card{flex:none;width:calc(var(--h)*.8)}
+  .pezzi .card img{height:var(--h);width:auto}
+}
+/* le immagini alte stanno intere nello schermo */
+.lb-stage{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+/* fine pezzi */
 </style>
 </head>
 <body>
@@ -688,6 +706,166 @@ body::after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;opa
        La voce più recente sta in alto. Per aggiungerne una: copia un <article class="entry"> intero,
        incollalo qui sotto, poi cambia data, titolo (con un id nuovo) e testi, in italiano e inglese.
        Poi aggiorna le schede "Ultime dal diario" in index.html. -->
+
+  <article class="entry" aria-labelledby="voce-17" data-copertina="img/ciaccende-via-1280.webp">
+    <header class="wrap rv">
+      <h3 id="voce-17"><span lang="it">Ciaccende in ceramica</span><span lang="en">Ciaccende, built in ceramic</span></h3>
+      <p class="lede-entry" lang="it">Ciaccende è cresciuta, e adesso si vede che questo è un mondo di ceramica. Le case hanno ancora muri di calce e travi, ma ognuna porta i suoi pezzi di guscio antico: costole smaltate che abbracciano gli angoli, rosoni traforati sotto il tetto, cocci di ogni colore murati lungo la base, lanterne appese ai rami. Nessuna casa ha gli stessi. Le tegole passano dal verde al blu al cotto, la strada è lastricata e tra le case spuntano i resti di chi costruiva cantando: una navata di costole, un muro pieno di fori, un guscio aperto accanto alla via. Ogni pezzo è modellato in Blender, con pietra, legno e intonaco scansionati dal vero. Su un portatile con una scheda video da 4 GB il paese gira tra 78 e 84 fotogrammi al secondo, a 1080p in qualità Media.</p>
+      <p class="lede-entry" lang="en">Ciaccende has grown, and now you can tell that this is a world of ceramic. The houses still have lime walls and timber beams, but each one wears its own pieces of ancient shell: glazed ribs that hug the corners, pierced rose windows under the roof, shards of every colour set along the base, lanterns hanging from the branches. No two houses have the same ones. The tiles shift from green to blue to terracotta, the street is paved, and among the houses stand the remains of those who built by singing: a nave of ribs, a wall full of holes, an open shell beside the street. Every piece is modelled in Blender, with stone, wood and plaster scanned from real life. On a laptop with a 4 GB graphics card the village runs at 78 to 84 frames per second, at 1080p on Medium quality.</p>
+    </header>
+    <div class="wrap grande rv">
+      <a class="zoom" href="img/ciaccende-via-1920.webp" data-w="1920" data-h="1080"><img src="img/ciaccende-via-1280.webp" srcset="img/ciaccende-via-1280.webp 1280w, img/ciaccende-via-1920.webp 1920w" sizes="(max-width:1240px) 92vw, 1240px" width="1920" height="1080" alt="A paved street in Ciaccende, between houses with glazed tiles and ceramic ribs" data-alt-it="Una via lastricata di Ciaccende, fra case con tegole smaltate e costole di ceramica" data-alt-en="A paved street in Ciaccende, between houses with glazed tiles and ceramic ribs" loading="lazy" decoding="async"></a>
+    </div>
+    <div class="wrap duo rv">
+      <a class="zoom" href="img/ciaccende-piazza-1280.webp" data-w="1280" data-h="720"><img src="img/ciaccende-piazza-1280.webp" width="1280" height="720" alt="The square of Ciaccende with its fountain, ceramic lanterns and the mountains behind" data-alt-it="La piazza di Ciaccende con la fontana, le lanterne di ceramica e le montagne dietro" data-alt-en="The square of Ciaccende with its fountain, ceramic lanterns and the mountains behind" loading="lazy" decoding="async"></a>
+      <a class="zoom" href="img/ciaccende-guscio-1920.webp" data-w="1920" data-h="1080"><img src="img/ciaccende-guscio-1280.webp" srcset="img/ciaccende-guscio-1280.webp 1280w, img/ciaccende-guscio-1920.webp 1920w" sizes="(max-width:760px) 92vw, 620px" width="1920" height="1080" alt="An ancient shell, open beside the street" data-alt-it="Un guscio antico, aperto accanto alla strada" data-alt-en="An ancient shell, open beside the street" loading="lazy" decoding="async"></a>
+    </div>
+    <div class="strip pezzi">
+      <div class="wrap testa rv">
+        <div>
+          <h4><span lang="it">I pezzi del paese</span><span lang="en">The pieces of the village</span></h4>
+          <p><span lang="it">Dodici dei pezzi che compongono Ciaccende. Toccane uno per vederlo in grande.</span><span lang="en">Twelve of the pieces that make up Ciaccende. Tap one to see it full size.</span></p>
+        </div>
+        <div class="strip-nav">
+          <button type="button" class="round prev" aria-label="Previous piece" data-label-it="Pezzo precedente" data-label-en="Previous piece">‹</button>
+          <button type="button" class="round next" aria-label="Next piece" data-label-it="Pezzo successivo" data-label-en="Next piece">›</button>
+        </div>
+      </div>
+      <ul class="track" tabindex="0" aria-label="The pieces of the village" data-label-it="I pezzi del paese" data-label-en="The pieces of the village">
+        <li class="card">
+          <a class="zoom" href="img/pezzo-forno.webp" data-w="880" data-h="1100"><img src="img/pezzo-forno.webp" width="880" height="1100" alt="Aurelia’s bakery" data-alt-it="Il forno di Aurelia" data-alt-en="Aurelia’s bakery" loading="lazy" decoding="async"></a>
+          <h4><span lang="it">Il forno di Aurelia</span><span lang="en">Aurelia’s bakery</span></h4>
+          <p><span lang="it">Qui il pane non si raffredda mai. Il camino è un vecchio guscio, acceso da sotto.</span><span lang="en">Here the bread never cools. The chimney is an old shell, lit from below.</span></p>
+        </li>
+        <li class="card">
+          <a class="zoom" href="img/pezzo-taverna.webp" data-w="880" data-h="1100"><img src="img/pezzo-taverna.webp" width="880" height="1100" alt="The tavern" data-alt-it="La taverna" data-alt-en="The tavern" loading="lazy" decoding="async"></a>
+          <h4><span lang="it">La taverna</span><span lang="en">The tavern</span></h4>
+          <p><span lang="it">Finché le lanterne sulla porta sono accese, c’è brodo caldo.</span><span lang="en">As long as the lanterns at the door are lit, there is hot broth.</span></p>
+        </li>
+        <li class="card">
+          <a class="zoom" href="img/pezzo-fucina.webp" data-w="880" data-h="1100"><img src="img/pezzo-fucina.webp" width="880" height="1100" alt="The forge" data-alt-it="La fucina" data-alt-en="The forge" loading="lazy" decoding="async"></a>
+          <h4><span lang="it">La fucina</span><span lang="en">The forge</span></h4>
+          <p><span lang="it">Un camino stretto fra costole di ceramica. Il rosso si vede da tutta la piazza.</span><span lang="en">A chimney held between ceramic ribs. Its red glow can be seen from the whole square.</span></p>
+        </li>
+        <li class="card">
+          <a class="zoom" href="img/pezzo-fornace.webp" data-w="880" data-h="1100"><img src="img/pezzo-fornace.webp" width="880" height="1100" alt="The kiln" data-alt-it="La fornace" data-alt-en="The kiln" loading="lazy" decoding="async"></a>
+          <h4><span lang="it">La fornace</span><span lang="en">The kiln</span></h4>
+          <p><span lang="it">Nessuno sa più cuocere la ceramica. Qui i cocci si scaldano quanto basta per ripararli.</span><span lang="en">Nobody can fire ceramic any more. Here shards are warmed just enough to be mended.</span></p>
+        </li>
+        <li class="card">
+          <a class="zoom" href="img/pezzo-torre.webp" data-w="880" data-h="1100"><img src="img/pezzo-torre.webp" width="880" height="1100" alt="The watchtower" data-alt-it="La torre di guardia" data-alt-en="The watchtower" loading="lazy" decoding="async"></a>
+          <h4><span lang="it">La torre di guardia</span><span lang="en">The watchtower</span></h4>
+          <p><span lang="it">Cocci giganti fra le pietre e una lampada in cima. Da qui si vede chi arriva.</span><span lang="en">Giant shards among the stones and a lamp at the top. From here you can see who is coming.</span></p>
+        </li>
+        <li class="card">
+          <a class="zoom" href="img/pezzo-angolo.webp" data-w="880" data-h="1100"><img src="img/pezzo-angolo.webp" width="880" height="1100" alt="The corner house" data-alt-it="La casa ad angolo" data-alt-en="The corner house" loading="lazy" decoding="async"></a>
+          <h4><span lang="it">La casa ad angolo</span><span lang="en">The corner house</span></h4>
+          <p><span lang="it">Due tetti, due smalti. Il secondo è nato con i cocci avanzati dal primo.</span><span lang="en">Two roofs, two glazes. The second was made from the shards left over from the first.</span></p>
+        </li>
+        <li class="card">
+          <a class="zoom" href="img/pezzo-lunga.webp" data-w="880" data-h="1100"><img src="img/pezzo-lunga.webp" width="880" height="1100" alt="The long house" data-alt-it="La casa lunga" data-alt-en="The long house" loading="lazy" decoding="async"></a>
+          <h4><span lang="it">La casa lunga</span><span lang="en">The long house</span></h4>
+          <p><span lang="it">Un portico di rami smaltati e tre occhi nel tetto per far entrare la luce.</span><span lang="en">A porch of glazed branches and three eyes in the roof to let the light in.</span></p>
+        </li>
+        <li class="card">
+          <a class="zoom" href="img/pezzo-legnaia.webp" data-w="880" data-h="1100"><img src="img/pezzo-legnaia.webp" width="880" height="1100" alt="The house with the woodshed" data-alt-it="La casa con la legnaia" data-alt-en="The house with the woodshed" loading="lazy" decoding="async"></a>
+          <h4><span lang="it">La casa con la legnaia</span><span lang="en">The house with the woodshed</span></h4>
+          <p><span lang="it">Due porte, due famiglie e una sola catasta di legna.</span><span lang="en">Two doors, two families and a single stack of firewood.</span></p>
+        </li>
+        <li class="card">
+          <a class="zoom" href="img/pezzo-porta.webp" data-w="880" data-h="1100"><img src="img/pezzo-porta.webp" width="880" height="1100" alt="The village gate" data-alt-it="La porta del paese" data-alt-en="The village gate" loading="lazy" decoding="async"></a>
+          <h4><span lang="it">La porta del paese</span><span lang="en">The village gate</span></h4>
+          <p><span lang="it">Due costole incrociate. Chi entra passa sotto le lanterne.</span><span lang="en">Two crossed ribs. Whoever comes in walks under the lanterns.</span></p>
+        </li>
+        <li class="card">
+          <a class="zoom" href="img/pezzo-navata.webp" data-w="880" data-h="1100"><img src="img/pezzo-navata.webp" width="880" height="1100" alt="The nave" data-alt-it="La navata" data-alt-en="The nave" loading="lazy" decoding="async"></a>
+          <h4><span lang="it">La navata</span><span lang="en">The nave</span></h4>
+          <p><span lang="it">Quel che resta di un grande guscio. Il paese gli è cresciuto intorno.</span><span lang="en">All that is left of a great shell. The village grew up around it.</span></p>
+        </li>
+        <li class="card">
+          <a class="zoom" href="img/pezzo-muro.webp" data-w="880" data-h="1100"><img src="img/pezzo-muro.webp" width="880" height="1100" alt="The pierced wall" data-alt-it="Il muro forato" data-alt-en="The pierced wall" loading="lazy" decoding="async"></a>
+          <h4><span lang="it">Il muro forato</span><span lang="en">The pierced wall</span></h4>
+          <p><span lang="it">Chi l’ha fatto cantava. I fori servivano al vento, per rispondere.</span><span lang="en">Whoever made it was singing. The holes were for the wind, so it could answer.</span></p>
+        </li>
+        <li class="card">
+          <a class="zoom" href="img/pezzo-ponteggio.webp" data-w="880" data-h="1100"><img src="img/pezzo-ponteggio.webp" width="880" height="1100" alt="The scaffold" data-alt-it="Il ponteggio" data-alt-en="The scaffold" loading="lazy" decoding="async"></a>
+          <h4><span lang="it">Il ponteggio</span><span lang="en">The scaffold</span></h4>
+          <p><span lang="it">Qui si ricuce una colonna antica, un coccio alla volta.</span><span lang="en">Here an ancient column is being stitched back together, one shard at a time.</span></p>
+        </li>
+      </ul>
+    </div>
+    <div class="wrap grande rv">
+      <a class="zoom" href="img/ciaccende-tetti-1920.webp" data-w="1920" data-h="1080"><img src="img/ciaccende-tetti-1280.webp" srcset="img/ciaccende-tetti-1280.webp 1280w, img/ciaccende-tetti-1920.webp 1920w" sizes="(max-width:1240px) 92vw, 1240px" width="1920" height="1080" alt="The glazed roofs of Ciaccende from above, with the lake behind" data-alt-it="I tetti smaltati di Ciaccende visti dall’alto, con il lago dietro" data-alt-en="The glazed roofs of Ciaccende from above, with the lake behind" loading="lazy" decoding="async"></a>
+    </div>
+  </article>
+
+  <article class="entry" aria-labelledby="voce-16" data-copertina="img/gioco-mattino-1280.webp">
+    <header class="wrap rv">
+      <h3 id="voce-16"><span lang="it">Il mattino di Cantorya</span><span lang="en">Morning over Cantorya</span></h3>
+      <p class="lede-entry" lang="it">La valle è stata rifatta intorno alla luce. Il sole ora sorge basso in fondo al lago, la foschia prende il rosa dell’alba e le montagne hanno perso i gradoni: roccia liscia, neve nelle pieghe, aria davanti. Abbiamo abbassato la collina davanti al punto del risveglio, così aprendo gli occhi si vede subito l’acqua, con le torri e gli archi che si specchiano. Nel vetro del seme le vene si diramano come crepe piene di luce, quella color ghiaccio che lascia un canto ancora acceso. Nella Malacotta restano poche fenditure rosse dentro il nero. Tutto questo doveva girare su un portatile con una scheda video da 4 GB: lì, a 1080p in qualità Media, i due punti più aperti della valle sono passati da 39 a più di 50 fotogrammi al secondo.</p>
+      <p class="lede-entry" lang="en">The valley has been rebuilt around its light. The sun now rises low at the far end of the lake, the haze takes the pink of dawn and the mountains have lost their terraces: smooth rock, snow in the folds, air in front of them. We lowered the hill in front of the awakening place, so the first thing you see when you open your eyes is the water, with the towers and the arches mirrored in it. In the glass of the seed the veins branch like cracks full of light, the ice-coloured light left by a song that is still burning. In the Misfire only a few red cracks remain inside the black. All of this had to run on a laptop with a 4 GB graphics card: there, at 1080p on Medium quality, the two widest views of the valley went from 39 to more than 50 frames per second.</p>
+    </header>
+    <div class="wrap duo rv">
+      <a class="zoom" href="img/gioco-mattino-1280.webp" data-w="1280" data-h="720"><img src="img/gioco-mattino-1280.webp" width="1280" height="720" alt="The lake of Cantorya at dawn, with towers and arches mirrored in the water" data-alt-it="Il lago di Cantorya all’alba, con le torri e gli archi che si specchiano" data-alt-en="The lake of Cantorya at dawn, with towers and arches mirrored in the water" loading="lazy" decoding="async"></a>
+      <a class="zoom" href="img/gioco-risveglio-1280.webp" data-w="1280" data-h="720"><img src="img/gioco-risveglio-1280.webp" width="1280" height="720" alt="The awakening place, with the glass seed open among white flowers and the Misfire close by" data-alt-it="Il punto del risveglio, con il seme di vetro aperto fra i fiori bianchi e la Malacotta poco lontano" data-alt-en="The awakening place, with the glass seed open among white flowers and the Misfire close by" loading="lazy" decoding="async"></a>
+    </div>
+  </article>
+
+  <article class="entry" aria-labelledby="voce-15" data-copertina="img/gioco-ciaccende-1280.webp">
+    <header class="wrap rv">
+      <h3 id="voce-15"><span lang="it">Ciaccende, il primo paese</span><span lang="en">Ciaccende, the first village</span></h3>
+      <p class="lede-entry" lang="it">Il primo paese di Cantorya ora è abitato. A Ciaccende la piazza è di terra battuta, la fornace di mattoni sta accanto al focolare e l’intonaco delle case è annerito dal fumo e dalla pioggia. Ci vivono già due persone: Compieta, che ripara brocche e vi accoglie dicendo che siete in ritardo, e Merenda, che scava cocci e ride di tutto. Quando vi avvicinate si girano verso di voi e parlano; con E vanno avanti. Lungo i sentieri si raccolgono trenta risorse, ognuna con il suo peso nello zaino, e abbiamo scritto il progetto di sei armi di ceramica che colpiscono con la musica.</p>
+      <p class="lede-entry" lang="en">The first village of Cantorya now has people in it. In Ciaccende the square is trodden earth, the brick kiln stands beside the hearth and the plaster on the houses is darkened by smoke and rain. Two people already live there: Compieta, who mends jugs and greets you by saying you’re late, and Merenda, who digs up shards and laughs at everything. When you come close they turn towards you and talk; press E to hear more. Thirty resources can be gathered along the paths, each with its own weight in the backpack, and we have written the design for six ceramic weapons that strike with music.</p>
+    </header>
+  </article>
+
+  <article class="entry" aria-labelledby="voce-14" data-copertina="img/gioco-martello-notte-1280.webp">
+    <header class="wrap rv">
+      <h3 id="voce-14"><span lang="it">Il martello resta coi piedi per terra</span><span lang="en">The hammer keeps its feet on the ground</span></h3>
+      <p class="lede-entry" lang="it">Il martello girava su se stesso tra un colpo e l'altro. Misurando i colpi uno per uno abbiamo capito perché: venivano da uno spadone e ognuno era una piroetta di quasi tre quarti di giro. Ora il martello usa colpi a due mani con i piedi piantati: un montante, una martellata e, per chiudere, un balzo con la schiacciata. La piroetta resta solo nel colpo caricato, dove ha senso. L'ordine della combo è scelto misurando dove finisce ogni colpo e dove comincia il successivo. Il nemico ora arretra poco ai colpi leggeri, così la combo arriva tutta, e lei non lo rincorre più a metà di un colpo. Ogni arma ha il suo colpo di grazia sul nemico stordito: il balzo per il martello, il salto per la lancia, la spada tiene il suo. Non è ancora il livello che vogliamo: con il martello la mano sinistra a volte lascia il manico, e i colpi in scivolata e in tuffo sono ancora uguali per tutte le armi.</p>
+      <p class="lede-entry" lang="en">The hammer used to spin between blows. Measuring the blows one by one showed why: they came from a greatsword, and each one was a pirouette of almost three quarters of a turn. Now the hammer uses two-handed blows with planted feet: a rising blow, a downward strike and, to finish, a leap with a slam. The pirouette is kept only in the charged blow, where it makes sense. The combo order is chosen by measuring where each blow ends and where the next one begins. Enemies are pushed back less by light blows, so the whole combo lands, and she no longer chases them in the middle of a blow. Each weapon has its own finishing blow on a stunned enemy: the leap for the hammer, the vault for the spear, while the sword keeps its own. It is not yet the level we want: with the hammer the left hand sometimes leaves the handle, and the sliding and diving attacks are still the same for every weapon.</p>
+    </header>
+  </article>
+
+  <article class="entry" aria-labelledby="voce-13" data-copertina="img/gioco-impatti-1280.webp">
+    <header class="wrap rv">
+      <h3 id="voce-13"><span lang="it">Lancia, martello e colpi che pesano</span><span lang="en">Spear, hammer and blows with weight</span></h3>
+      <p class="lede-entry" lang="it">Lancia e martello sono stati rifatti come in uno studio: ogni mossa ora passa un controllo automatico prima di entrare nel gioco (piedi a terra, busto che non si torce, lancia che colpisce di punta, martello che non resta sopra la testa, mano sinistra chiusa sull'asta) e poi una prova in gioco fotogramma per fotogramma. La lancia combatte con un vero stile a due mani: affondi, spazzate, la punta che sale e un balzo. Il martello è cresciuto: ora è un'arma a due mani di 1,35 m con una testa di 45 cm, e i suoi colpi finiscono in basso invece di rimbalzare sopra la testa. La sua combo è stata riordinata perché i colpi si leghino uno all'altro: tra un colpo e il successivo il busto gira molto meno. Il colpo dopo un salto parte davvero in aria. Gli impatti pesano di più: quando un colpo arriva i due corpi si fermano un istante, il nemico reagisce più forte ai colpi pesanti e il martello alza la polvere con un tonfo.</p>
+      <p class="lede-entry" lang="en">Spear and hammer were rebuilt the way a studio works: every move now passes an automatic check before it enters the game (feet on the ground, no twisted torso, the spear striking with its point, the hammer not stuck above the head, the left hand closed on the shaft) and then a frame-by-frame review in game. The spear fights with a real two-handed style: thrusts, sweeps, a rising point and a vault. The hammer has grown into a 1.35 m two-handed weapon with a 45 cm head, and its blows end low instead of bouncing back above the head. Its combo was reordered so the blows link into each other: the torso turns far less from one blow to the next. The blow after a jump really starts in the air. Impacts carry more weight: when a blow lands both bodies stop for an instant, the enemy reacts harder to heavy blows and the hammer raises dust with a thud.</p>
+    </header>
+  </article>
+
+  <article class="entry" aria-labelledby="voce-12" data-copertina="img/gioco-mazzata-1280.webp">
+    <header class="wrap rv">
+      <h3 id="voce-12"><span lang="it">Senza mantello, con lo scudo davanti</span><span lang="en">No cloak, shield first</span></h3>
+      <p class="lede-entry" lang="it">Il mantello non c'è più: si infilava tra le armi e le gambe e abbiamo deciso che Genesis non ne avrà. Le armi riposte ora poggiano sulla schiena e sull'armatura. Con spada e scudo la corsa ha braccia nuove, con la lama bassa in avanti e lo scudo davanti, e il terzo colpo della combo leggera è un colpo di scudo. La lancia fa affondi veri con tutte e due le mani sull'asta e colpi a due mani dall'alto, dal basso e in risalita; il martello cala sul corpo e fino a terra invece di girare in aria. Ogni colpo nuovo parte con una breve carica, la visuale è un po' più larga e il gioco parte in qualità media, così resta fluido anche su computer modesti.</p>
+      <p class="lede-entry" lang="en">The cloak is gone: it slipped between the weapons and the legs, and we decided Genesis won't have one. Stowed weapons now rest on the back and on the armour. With sword and shield the run has new arms, blade low and forward and shield in front, and the third blow of the light combo is a shield bash. The spear makes real thrusts with both hands on the shaft and two-handed strikes from above, from below and rising; the hammer comes down on the body and all the way to the ground instead of swinging through the air. Every new blow starts with a short wind-up, the view is a little wider, and the game now starts at medium quality so it stays smooth on modest computers.</p>
+    </header>
+  </article>
+
+  <article class="entry" aria-labelledby="voce-11" data-copertina="img/gioco-colpi-1280.webp">
+    <header class="wrap rv">
+      <h3 id="voce-11"><span lang="it">Colpi che arrivano</span><span lang="en">Blows that land</span></h3>
+      <p class="lede-entry" lang="it">Abbiamo rifatto il ritmo di tutti i colpi: la carica si legge, il colpo parte secco, si ferma un attimo dove arriva e il rientro è svelto. Con lancia e martello lei stringe l'arma con due mani, la scia della lama è un filo che si spegne subito e, se il nemico è appena fuori portata, fa l'ultimo passo invece di colpire l'aria. Nel gioco c'è anche la scelta della qualità grafica, con il tasto F9.</p>
+      <p class="lede-entry" lang="en">We reworked the timing of every blow: the wind-up reads clearly, the strike is sharp, it holds for an instant where it lands and the recovery is quick. With spear and hammer she grips the weapon with both hands, the blade trail is a thin streak that fades at once and, if the enemy is just out of reach, she takes the last step instead of striking the air. The game now also lets you choose the graphics quality, with the F9 key.</p>
+    </header>
+  </article>
+
+  <article class="entry" aria-labelledby="voce-10" data-copertina="img/gioco-maglio-1280.webp">
+    <header class="wrap rv">
+      <h3 id="voce-10"><span lang="it">Ogni arma il suo passo</span><span lang="en">Every weapon its own stance</span></h3>
+      <p class="lede-entry" lang="it">La Canna, la lancia di soffio, e il Mantice, il martello a soffietto, sono entrati nel gioco con mosse tutte loro: affondi e spazzate per la lancia, colpi pesanti dall'alto per il martello. Cambiano anche il modo di stare fermi e di correre. Lo scudo resta con la spada lunga, perché lancia e martello vogliono due mani.</p>
+      <p class="lede-entry" lang="en">The Canna, the breath spear, and the Mantice, the bellows hammer, are now in the game with moves of their own: thrusts and sweeps for the spear, heavy overhead blows for the hammer. The way she stands and runs changes too. The shield stays with the longsword, because spear and hammer want both hands.</p>
+    </header>
+  </article>
+
+  <article class="entry" aria-labelledby="voce-9" data-copertina="img/gioco-spada-1280.webp">
+    <header class="wrap rv">
+      <h3 id="voce-9"><span lang="it">Stoffa vera e controluce</span><span lang="en">Real cloth and backlight</span></h3>
+      <p class="lede-entry" lang="it">Il mantello ora è stoffa simulata dal gioco: segue la corsa, i colpi e il vento invece di ripetere un movimento già scritto. I colpi di spada vengono da un combattente con spada e scudo, così il braccio dello scudo para davvero e la lama disegna archi puliti. E la luce di Cantorya è diventata un controluce basso: archi di pietra scura, la Guglia con la punta rossa, la foschia sulla piana allagata.</p>
+      <p class="lede-entry" lang="en">The cloak is now cloth simulated by the game: it follows running, blows and wind instead of repeating a pre-made motion. Sword blows come from a sword-and-shield fighter, so the shield arm really guards and the blade draws clean arcs. And the light of Cantorya is now a low backlight: dark stone arches, the Spire with its red tip, mist over the flooded plain.</p>
+    </header>
+  </article>
 
   <article class="entry" aria-labelledby="voce-8">
     <header class="wrap rv">
@@ -794,7 +972,7 @@ body::after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;opa
         <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M29.9 10.1A14 14 0 1 1 10.1 10.1" fill="none" stroke="#aaa497" stroke-width="1.6"/></svg>
         <span class="stato"><span lang="it">In preparazione</span><span lang="en">Getting ready</span></span>
         <h3><span lang="it">Unreal Engine 5</span><span lang="en">Unreal Engine 5</span></h3>
-        <p><span lang="it">Portare personaggi, armature, movimenti e bestie nel motore del gioco.</span><span lang="en">Bringing characters, armour, movement and beasts into the game engine.</span></p>
+        <p><span lang="it">Personaggio, spada e scudo, arco, lancia, martello e Cantorya girano già nel motore, con quattro livelli di qualità. Ora pugnali e balestra, le bestie e la demo.</span><span lang="en">The character, sword and shield, bow, spear, hammer and Cantorya already run in the engine, with four quality levels. Next: daggers and crossbow, the beasts and the demo.</span></p>
       </li>
       <li class="rv">
         <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M29.9 10.1A14 14 0 1 1 10.1 10.1" fill="none" stroke="#aaa497" stroke-width="1.6"/></svg>
